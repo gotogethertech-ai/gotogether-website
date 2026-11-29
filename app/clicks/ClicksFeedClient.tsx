@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ClickCard } from "@/components/clicks/ClickCard";
-import { CLICK_TRIP_TYPES } from "@/lib/real-clicks";
 import { getClicksFeedPage, type ClickDiscoveryFilter, type ClickListItem } from "@/lib/real-clicks-feed";
 import { useAuth } from "@/lib/auth-context";
 
@@ -50,7 +49,7 @@ export function ClicksFeedClient() {
   }, []);
 
   useEffect(() => {
-    loadFirstPage(activeFilter);
+    Promise.resolve().then(() => loadFirstPage(activeFilter));
   }, [activeFilter, loadFirstPage]);
 
   const loadMore = useCallback(async () => {

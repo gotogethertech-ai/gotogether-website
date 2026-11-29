@@ -24,13 +24,14 @@ export function AvailabilityDateNotice({ compact = false }: { compact?: boolean 
   const [dismissed, setDismissed] = useState(true); // default hidden until we know localStorage says otherwise, avoiding a flash
 
   useEffect(() => {
+    let stored = false;
     try {
-      setDismissed(window.localStorage.getItem(STORAGE_KEY) === "1");
+      stored = window.localStorage.getItem(STORAGE_KEY) === "1";
     } catch {
       // localStorage unavailable (private browsing, quota) — default to
       // showing the notice each visit rather than hiding it forever.
-      setDismissed(false);
     }
+    Promise.resolve().then(() => setDismissed(stored));
   }, []);
 
   function dismiss() {

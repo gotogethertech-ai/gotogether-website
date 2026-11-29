@@ -12,7 +12,7 @@ import { SITE_URL } from "@/lib/site";
 
 const TITLE = "GoTogether — Find people already planning your next trip";
 const DESCRIPTION =
-  "Search a destination, see who's going, and join a trip with real travellers — verified, reviewed, and ready to plan with you.";
+  "Search a destination, see who's going, and join a trip with real travellers — with profiles, reviews and ID badges, ready to plan with you.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

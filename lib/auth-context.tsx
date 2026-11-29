@@ -256,7 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const profile = await loadProfile(session.user.id);
         if (!cancelled) {
           setUser(profile);
-          if (profile) identifyUser(profile.id, { name: profile.name });
+          if (profile) identifyUser(profile.id, { role: profile.role });
         }
       }
       if (!cancelled) setLoading(false);
@@ -272,7 +272,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const profile = await loadProfile(session.user.id);
         setUser(profile);
         setSigningIn(false);
-        if (profile) identifyUser(profile.id, { name: profile.name });
+        if (profile) identifyUser(profile.id, { role: profile.role });
       }
     });
 
@@ -333,6 +333,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (typeof window !== "undefined") {
         const next = window.location.pathname;
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full navigation is intentional: this runs from non-component callbacks without a router
         window.location.href = `/profile/edit?next=${encodeURIComponent(next)}&reason=complete-profile`;
       }
     },

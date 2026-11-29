@@ -19,7 +19,6 @@ export function PostHogPageView() {
     posthog.capture("$pageview", {
       $current_url: query ? `${pathname}?${query}` : pathname,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, searchParams]);
 
   return null;

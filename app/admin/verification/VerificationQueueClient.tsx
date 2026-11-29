@@ -49,12 +49,17 @@ export function VerificationQueueClient() {
 
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   useEffect(() => {
-    setDocumentUrl(null);
-    if (!selected?.document_url) return;
     let cancelled = false;
-    getVerificationDocumentUrl(selected.document_url).then((url) => {
-      if (!cancelled) setDocumentUrl(url);
-    });
+    const path = selected?.document_url;
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return null;
+        setDocumentUrl(null);
+        return path ? getVerificationDocumentUrl(path) : null;
+      })
+      .then((url) => {
+        if (!cancelled) setDocumentUrl(url);
+      });
     return () => {
       cancelled = true;
     };

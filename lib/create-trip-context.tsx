@@ -194,13 +194,15 @@ export function CreateTripProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return;
     if (initialDraft.ownerId && initialDraft.ownerId !== user.id) {
-      setFields(EMPTY_FIELDS);
-      setFurthestStepIndex(0);
       try {
         window.sessionStorage.removeItem(STORAGE_KEY);
       } catch {
         // ignore
       }
+      Promise.resolve().then(() => {
+        setFields(EMPTY_FIELDS);
+        setFurthestStepIndex(0);
+      });
     }
     // Only needs to run once, right after the account is known — not on
     // every fields/furthestStepIndex change, which would fight `update`.

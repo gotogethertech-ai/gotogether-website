@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GoTogether — gotogether.in
 
-## Getting Started
+**Don't just travel. Find your people.** GoTogether is a travel community where
+people find trips, find travel partners, share travel stories (Clicks), and
+travel with people they can learn about first.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, React 19, `proxy.ts` instead of middleware). Read
+  `node_modules/next/dist/docs/` before changing framework-level code. APIs
+  differ from older Next versions.
+- **Supabase**: Postgres + RLS, Auth (Google OAuth), Storage, Realtime (chat).
+- **Tailwind CSS 4**: design tokens live in `app/globals.css`.
+- **PostHog**: analytics (`instrumentation-client.ts`).
+
+## Running locally
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Where | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | client + server | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | anon / publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | used by `/api/admin/create-user` and `/api/account/delete`. Never prefix with `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_SITE_URL` | optional | defaults to `https://gotogether.in` |
+| `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | optional | analytics |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database migrations
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Earlier migrations (001–064) were applied directly in the Supabase dashboard
+and are not in this repo. **New migrations live in `supabase/migrations/`** and
+must be applied in filename order (Supabase SQL editor or `supabase db push`)
+**before** deploying the code that depends on them. The UI hides features
+whose tables are missing, so deploying code first won't break the site.
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/                 routes (App Router). *Client.tsx = client component for that route
+  admin/             staff panel (users, verification, reports, trips, companies, …)
+  api/               server routes that need the service-role key
+components/          shared UI (ui/, trip/, clicks/, profile/, home/, …)
+lib/
+  real-*.ts          Supabase reads/writes per feature (browser client)
+  *-server.ts        server-only reads (cookie or public client)
+  supabase/          clients + generated database.types.ts
+supabase/migrations/ SQL migrations added after the repo was created
+proxy.ts             refreshes the Supabase session cookie on each request
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev`: dev server
+- `npm run build`: production build
+- `npm run lint`: ESLint
+- `npx tsc --noEmit`: type check (run `npx next typegen` first on a fresh clone)

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
+import { safeNextPath } from "@/lib/safe-redirect";
 
 /**
  * Google Sign-In redirects here with a ?code= param after the user
@@ -28,7 +29,7 @@ import type { Database } from "@/lib/supabase/database.types";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/";
+  const next = safeNextPath(searchParams.get("next"));
 
   // Google itself can redirect back with an error instead of a code (e.g.
   // the user cancelled consent, or this route's own URL isn't in the

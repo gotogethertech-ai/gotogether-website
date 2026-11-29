@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { useAuth } from "@/lib/auth-context";
 import { getVerificationState, type VerificationState } from "@/lib/real-verification";
 import { VerificationSubmitModal } from "@/components/auth/VerificationSubmitModal";
+import { createClient } from "@/lib/supabase/client";
 
 /**
  * Settings, per "GoTogether Settings Page.dc.html": Account / Notifications
@@ -27,9 +28,54 @@ export function SettingsClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [pushNotifications, setPushNotifications] = useState(true);
-  const [tripReminders, setTripReminders] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (!cancelled) setEmail(data.user?.email ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const closeDelete = () => {
+    if (deleting) return;
+    setConfirmDelete(false);
+    setDeleteText("");
+    setDeleteError(null);
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: deleteText.trim() }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteError(json.error ?? "Could not delete your account. Please try again.");
+        setDeleting(false);
+        return;
+      }
+      logout();
+      router.push("/?account_deleted=1");
+    } catch {
+      setDeleteError("Network error. Please try again.");
+      setDeleting(false);
+    }
+  };
   const [verificationState, setVerificationState] = useState<VerificationState | null>(null);
   const [verificationModalOpen, setVerificationModalOpen] = useState(false);
 
@@ -61,9 +107,8 @@ export function SettingsClient() {
 
           <SettingsGroup label="Account">
             <SettingsRow
-              title="Phone number"
-              subtitle="+91 98765 43210"
-              action={<button className="text-[12px] font-semibold text-primary hover:underline">Change</button>}
+              title="Signed in with Google"
+              subtitle={email ?? "Loading…"}
             />
             <SettingsRow
               id="verification"
@@ -92,12 +137,13 @@ export function SettingsClient() {
 
           <SettingsGroup label="Notifications">
             <SettingsRow
-              title="Push notifications"
-              action={<Toggle checked={pushNotifications} onChange={setPushNotifications} label="Push notifications" />}
-            />
-            <SettingsRow
-              title="Trip reminders"
-              action={<Toggle checked={tripReminders} onChange={setTripReminders} label="Trip reminders" />}
+              title="In-app notifications"
+              subtitle="Join requests, approvals, messages and reviews appear in your notifications"
+              action={
+                <Link href="/notifications" className="text-[12px] font-semibold text-primary hover:underline">
+                  Open →
+                </Link>
+              }
             />
           </SettingsGroup>
 
@@ -157,7 +203,7 @@ export function SettingsClient() {
         <div className="fixed inset-0 z-[100]">
           <button
             aria-label="Close dialog"
-            onClick={() => setConfirmDelete(false)}
+            onClick={closeDelete}
             className="absolute inset-0 bg-[oklch(20%_0.01_255/0.45)]"
           />
           <div
@@ -167,25 +213,37 @@ export function SettingsClient() {
             className="absolute inset-0 m-auto flex h-fit w-[92vw] max-w-[400px] flex-col rounded-[20px] bg-surface p-6 text-center shadow-[0_24px_60px_-12px_oklch(20%_0.02_255/0.35)]"
           >
             <h2 className="mb-2 font-display text-base font-bold">Delete your account?</h2>
-            <p className="mb-5 text-[12.5px] leading-relaxed text-text-secondary">
-              This permanently removes your profile, trips, and reviews. This can&apos;t be undone.
+            <p className="mb-4 text-[12.5px] leading-relaxed text-text-secondary">
+              Your profile and Clicks are removed, upcoming trips you host are
+              cancelled, and pending join requests are withdrawn. Completed
+              trips and reviews stay anonymised for your co-travellers. This
+              can&apos;t be undone.
             </p>
+            <label className="mb-1.5 block text-left text-[12px] font-semibold text-text-secondary" htmlFor="delete-confirm">
+              Type <span className="font-bold text-danger">DELETE</span> to confirm
+            </label>
+            <input
+              id="delete-confirm"
+              value={deleteText}
+              onChange={(e) => setDeleteText(e.target.value)}
+              autoComplete="off"
+              className="mb-3 w-full rounded-xl border border-border px-3 py-2.5 text-[13px] outline-none focus:border-danger"
+            />
+            {deleteError && <p className="mb-3 text-[12px] font-semibold text-danger">{deleteError}</p>}
             <div className="flex justify-center gap-3">
               <button
-                onClick={() => setConfirmDelete(false)}
+                onClick={closeDelete}
+                disabled={deleting}
                 className="rounded-full px-4 py-2.5 text-[12.5px] font-semibold text-text-secondary hover:bg-surface-hover"
               >
                 Keep account
               </button>
               <button
-                onClick={() => {
-                  setConfirmDelete(false);
-                  logout();
-                  router.push("/");
-                }}
-                className="rounded-full bg-danger px-5 py-2.5 text-[12.5px] font-semibold text-white hover:opacity-90"
+                onClick={handleDelete}
+                disabled={deleteText.trim() !== "DELETE" || deleting}
+                className="rounded-full bg-danger px-5 py-2.5 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Delete account
+                {deleting ? "Deleting…" : "Delete account"}
               </button>
             </div>
           </div>
@@ -238,30 +296,5 @@ function SettingsRow({
       </div>
       {action}
     </div>
-  );
-}
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 flex-none rounded-full transition-colors ${checked ? "bg-primary" : "bg-[oklch(88%_0.01_255)]"}`}
-    >
-      <span
-        className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"
-        style={{ transform: checked ? "translateX(22px)" : "translateX(2px)" }}
-      />
-    </button>
   );
 }

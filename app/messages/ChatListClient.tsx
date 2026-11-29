@@ -90,7 +90,9 @@ export function ChatListClient() {
   useEffect(() => {
     if (!activeRoomId || !user) return;
     let cancelled = false;
-    setMessages([]);
+    Promise.resolve().then(() => {
+      if (!cancelled) setMessages([]);
+    });
 
     let unsubscribe: (() => void) | null = null;
     getRoomMessages(activeRoomId, user.id).then((history) => {

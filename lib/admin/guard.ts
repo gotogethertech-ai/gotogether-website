@@ -13,6 +13,7 @@ export type AdminRole = "moderator" | "admin";
 
 export type AdminCapability =
   | "view"
+  | "user.create"
   | "verification.decide"
   | "user.warn"
   | "user.restrict"
@@ -66,6 +67,7 @@ const ADMIN_CAPABILITIES: AdminCapability[] = [
   "auditLog.viewAll",
   "decision.reverse",
   "click.delete",
+  "user.create",
 ];
 
 export function isAdminRole(role: string): role is AdminRole {

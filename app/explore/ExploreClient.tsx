@@ -298,29 +298,53 @@ export function ExploreClient() {
       results = results.filter((t) => tripMatchesViewer(t, user));
     }
 
+    const lowestPrice = (t: ExploreTrip) => t.price ?? t.budgetMin ?? t.budgetMax ?? Number.MAX_SAFE_INTEGER;
+    const startTime = (t: ExploreTrip) => {
+      const d = t.startDate ?? t.deadlineDate;
+      const ts = d ? new Date(d).getTime() : NaN;
+      return Number.isNaN(ts) ? Number.MAX_SAFE_INTEGER : ts;
+    };
+    const createdTime = (t: ExploreTrip) => (t.createdAt ? new Date(t.createdAt).getTime() : 0);
+    const joinedOf = (t: ExploreTrip) => t.joinedCount ?? Number(t.members.split("/")[0]) ?? 0;
+
     switch (sort) {
+      case "Newest":
+        results = [...results].sort((a, b) => createdTime(b) - createdTime(a));
+        break;
+      case "Leaving Soon":
+        results = [...results].sort((a, b) => startTime(a) - startTime(b));
+        break;
       case "Lowest Budget":
-        results = [...results].sort(
-          (a, b) =>
-            Number(a.budget.replace(/[^\d]/g, "")) -
-            Number(b.budget.replace(/[^\d]/g, ""))
-        );
+        results = [...results].sort((a, b) => lowestPrice(a) - lowestPrice(b));
         break;
       case "Highest Trust":
         results = [...results].sort((a, b) => Number(b.trust) - Number(a.trust));
         break;
       case "Most Members Joined":
-        results = [...results].sort((a, b) => {
-          const aJoined = Number(a.members.split("/")[0]);
-          const bJoined = Number(b.members.split("/")[0]);
-          return bJoined - aJoined;
-        });
+        results = [...results].sort((a, b) => joinedOf(b) - joinedOf(a));
         break;
-      default:
-        // Newest / Leaving Soon / Best Match: mock data has no timestamps to
-        // sort by yet — falls back to publish order until the real API
-        // supplies dates/ranking, same "no invented data" rule as elsewhere.
+      default: {
+        // Best Match: a transparent score, not a black box —
+        //  + trips the viewer is eligible for (age / gender preference)
+        //  + organiser trust (0–10)
+        //  + trips that are filling up (social proof, but not full)
+        //  + departures in the next ~6 weeks
+        const now = Date.now();
+        const score = (t: ExploreTrip) => {
+          let s = 0;
+          if (user && canFilterByMatch && tripMatchesViewer(t, user)) s += 6;
+          s += Number(t.trust) || 0;
+          const max = t.maxGroupSize ?? 0;
+          const joined = joinedOf(t);
+          if (max > 0 && joined < max) s += (joined / max) * 3;
+          if (max > 0 && joined >= max) s -= 4;
+          const days = (startTime(t) - now) / 86_400_000;
+          if (days >= 0 && days <= 42) s += 3 * (1 - days / 42);
+          return s;
+        };
+        results = [...results].sort((a, b) => score(b) - score(a));
         break;
+      }
     }
     return results;
   }, [

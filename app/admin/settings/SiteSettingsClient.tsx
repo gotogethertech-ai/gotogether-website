@@ -46,7 +46,7 @@ export function SiteSettingsClient() {
   }, []);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   const canManage = can(user, "siteSettings.manage");

@@ -840,11 +840,15 @@ function AddReviewDialog({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!reviewerQuery.trim()) {
-      setReviewerResults(null);
-      return;
-    }
     let cancelled = false;
+    if (!reviewerQuery.trim()) {
+      Promise.resolve().then(() => {
+        if (!cancelled) setReviewerResults(null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
     Promise.resolve()
       .then(() => getAllUsersForPicker(reviewerQuery))
       .then((rows) => {
@@ -912,7 +916,7 @@ function AddReviewDialog({
               }}
               className="mb-1.5 w-full rounded-lg border border-[oklch(85%_0.005_255)] px-3 py-2 text-[13px]"
             >
-              <option value="">Fill in from this user's trips…</option>
+              <option value="">Fill in from this user&apos;s trips…</option>
               {trips.map((t) => (
                 <option key={t.tripId} value={t.tripId}>
                   {t.title} ({t.status})

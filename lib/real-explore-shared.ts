@@ -17,7 +17,7 @@ export async function fetchLiveTrips(supabase: SupaClient, limit?: number): Prom
   let query = supabase
     .from("trips")
     .select(
-      "id, title, kind, status, availability_start, availability_end, duration_min, duration_max, budget_min, budget_max, fixed_start_date, fixed_end_date, price, original_price, max_group_size, min_age, max_age, gender_restriction, organizer_id, destinations(name, cover_image_url), users!trips_organizer_id_fkey(name)"
+      "id, title, kind, status, created_at, cover_image_url, availability_start, availability_end, duration_min, duration_max, budget_min, budget_max, fixed_start_date, fixed_end_date, price, original_price, max_group_size, min_age, max_age, gender_restriction, organizer_id, destinations(name, cover_image_url), users!trips_organizer_id_fkey(name)"
     )
     .in("status", ["live", "in_progress"])
     .order("created_at", { ascending: false });
@@ -95,6 +95,9 @@ export async function fetchLiveTrips(supabase: SupaClient, limit?: number): Prom
       joinedCount: joined,
       maxGroupSize: t.max_group_size,
       deadlineDate: t.kind === "verified_partner" ? t.fixed_end_date : t.availability_end,
+      createdAt: t.created_at,
+      startDate: t.kind === "verified_partner" ? t.fixed_start_date : t.availability_start,
+      coverImageUrl: t.cover_image_url,
     };
   });
 }

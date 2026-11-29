@@ -6,6 +6,7 @@ import { getUsers, type AdminUserListItem, type UsersFilter } from "@/lib/admin/
 import { createDirectUser } from "@/lib/admin/mutations";
 import { Pill, TableSkeleton, EmptyState, ErrorRetry, AdminButton } from "@/components/admin/ui";
 import { useAuth } from "@/lib/auth-context";
+import { can } from "@/lib/admin/guard";
 
 const PAGE_SIZE = 25;
 
@@ -56,9 +57,11 @@ export function UsersListClient() {
             {total.toLocaleString()} total{users ? ` · ${restrictedOrSuspended} restricted or suspended (this page)` : ""}
           </p>
         </div>
-        <AdminButton variant="primary" onClick={() => setCreateOpen(true)}>
-          + Create User
-        </AdminButton>
+        {can(user, "user.create") && (
+          <AdminButton variant="primary" onClick={() => setCreateOpen(true)}>
+            + Create User
+          </AdminButton>
+        )}
       </div>
 
       <div className="mb-4 flex gap-2.5">

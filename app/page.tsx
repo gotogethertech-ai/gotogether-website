@@ -46,7 +46,7 @@ const HOW_IT_WORKS = [
     icon: <ShieldIcon size={20} />,
     tile: "bg-tile-orange",
     title: "Travel with people you trust",
-    body: "Every traveller is verified and rated after each trip — so you always know who you're travelling with.",
+    body: "See each traveller's verification badges, past trips and reviews from co-travellers before you say yes.",
   },
 ];
 
@@ -77,7 +77,7 @@ export default async function Home() {
               </h1>
               <p className="mb-7 max-w-[480px] text-[15.5px] leading-relaxed text-text-tertiary">
                 Search a destination, see who&apos;s going, and join a trip
-                with real travellers &mdash; verified, reviewed, and ready to
+                with real travellers &mdash; with profiles, reviews and ID badges, ready to
                 plan with you.
               </p>
 
@@ -139,8 +139,8 @@ export default async function Home() {
             Trips For You
           </h2>
           <p className="mb-7 max-w-[560px] text-[14.5px] leading-relaxed text-text-tertiary">
-            Real trips organized by real travellers, ranked by how well they
-            match your travel style and trust history.
+            Real trips organized by real travellers and verified travel
+            companies, newest first.
           </p>
 
           {featured.length === 0 ? (

@@ -164,7 +164,7 @@ export function ReportsClient() {
                       ) : (
                         <span className="text-[oklch(55%_0.01_255)]">Content no longer available</span>
                       )}
-                      {row.details && <div className="mt-1 text-[11px] text-[oklch(50%_0.01_255)]">"{row.details}"</div>}
+                      {row.details && <div className="mt-1 text-[11px] text-[oklch(50%_0.01_255)]">&ldquo;{row.details}&rdquo;</div>}
                     </td>
                     <td className="px-4 py-3 text-[oklch(35%_0.01_255)]">{REASON_LABEL[row.reason] ?? row.reason}</td>
                     <td className="px-4 py-3 text-[oklch(40%_0.01_255)]">{row.reporterName}</td>
