@@ -3,6 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import type { ExploreTrip } from "@/lib/mock-data";
 import { formatTripListingDates, formatTripListingBudget } from "@/lib/trip-dates";
 import { bestCoverImage } from "@/lib/stock-photos";
+import { fetchTrustSummaries, trustLabel } from "@/lib/trust";
 
 /**
  * Shared trip-list fetch + shaping, used by both the client Explore page
@@ -54,17 +55,13 @@ export async function fetchLiveTrips(supabase: SupaClient, limit?: number): Prom
   }
 
   const organizerIds = Array.from(new Set(trips.map((t) => t.organizer_id).filter(Boolean)));
-  const trustByOrganizer = new Map<string, number>();
-  if (organizerIds.length > 0) {
-    const { data: trustRows } = await supabase.from("trust_scores").select("user_id, score").in("user_id", organizerIds);
-    for (const r of trustRows ?? []) trustByOrganizer.set(r.user_id, Number(r.score));
-  }
+  const trustByOrganizer = await fetchTrustSummaries(supabase, organizerIds);
 
   return trips.map((t): ExploreTrip => {
     const dest = Array.isArray(t.destinations) ? t.destinations[0] : t.destinations;
     const organizer = Array.isArray(t.users) ? t.users[0] : t.users;
     const joined = memberCounts.get(t.id) ?? 0;
-    const trust = trustByOrganizer.get(t.organizer_id);
+    const trust = trustByOrganizer.get(t.organizer_id)?.score ?? null;
     return {
       id: t.id,
       destination: dest?.name ?? "—",
@@ -79,7 +76,7 @@ export async function fetchLiveTrips(supabase: SupaClient, limit?: number): Prom
         fixedEndDate: t.fixed_end_date,
       }),
       organizer: (Array.isArray(t.companies) ? t.companies[0] : t.companies)?.name ?? organizer?.name ?? "Trip Organizer",
-      trust: trust !== undefined ? trust.toFixed(1) : "5.0",
+      trust: trustLabel(trust),
       members: `${joined}/${t.max_group_size}`,
       budget: formatTripListingBudget({ kind: t.kind, budgetMin: t.budget_min, budgetMax: t.budget_max, price: t.price }),
       type: t.kind === "verified_partner" ? "partner" : "community",

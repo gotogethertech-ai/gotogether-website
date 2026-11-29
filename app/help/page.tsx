@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Why do I need to verify my ID?",
-    a: "Every traveller confirms their phone, email, and a government-issued ID before creating or joining a trip. It's what lets other members trust that you are who you say you are — the same standard we hold everyone to.",
+    a: "Everyone signs in with a verified Google account and adds their date of birth and gender before creating or joining a trip. You can also submit a government-issued ID — our team reviews it by hand and adds an ID-verified badge to your profile, which helps other travellers trust you.",
   },
   {
     q: "How long does verification take?",

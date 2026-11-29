@@ -1,3 +1,6 @@
+import type { TrustFacts } from "@/lib/trust";
+import type { JourneyPlace } from "@/lib/journey";
+
 /**
  * Profile / review types shared by the real profile + company readers.
  * (Formerly also held hardcoded mock data; that has been removed — every
@@ -50,7 +53,10 @@ export type ProfileData = {
   memberSince: string;
   bio: string;
   verifications: { label: string; description: string }[];
-  trustScore: number;
+  /** null = "New traveller" (no published reviews yet). */
+  trustScore: number | null;
+  trustFacts?: TrustFacts;
+  idVerified?: boolean;
   reviewCount: number;
   tripsCompleted: number;
   stats: {
@@ -66,6 +72,8 @@ export type ProfileData = {
   trustBreakdown: TrustSubScore[];
   reviews: Review[];
   history: TravelHistoryEntry[];
+  /** Places visited (completed trips + self-reported) — section 4. */
+  journey?: JourneyPlace[];
   activeTripId?: string;
   suspended?: boolean;
 };

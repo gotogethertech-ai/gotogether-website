@@ -532,9 +532,13 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean
+          kinds: string[]
+          latitude: number | null
+          longitude: number | null
           name: string
           slug: string
           sort_order: number
+          state: string | null
           tagline: string | null
           updated_at: string
         }
@@ -545,9 +549,13 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
+          kinds?: string[]
+          latitude?: number | null
+          longitude?: number | null
           name: string
           slug: string
           sort_order?: number
+          state?: string | null
           tagline?: string | null
           updated_at?: string
         }
@@ -558,9 +566,13 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
+          kinds?: string[]
+          latitude?: number | null
+          longitude?: number | null
           name?: string
           slug?: string
           sort_order?: number
+          state?: string | null
           tagline?: string | null
           updated_at?: string
         }
@@ -1774,6 +1786,84 @@ export type Database = {
         }
         Relationships: []
       }
+      visited_places: {
+        Row: {
+          created_at: string
+          destination_id: string | null
+          id: string
+          kinds: string[]
+          latitude: number | null
+          longitude: number | null
+          note: string | null
+          place_name: string
+          state: string | null
+          user_id: string
+          visited_on: string | null
+        }
+        Insert: {
+          created_at?: string
+          destination_id?: string | null
+          id?: string
+          kinds?: string[]
+          latitude?: number | null
+          longitude?: number | null
+          note?: string | null
+          place_name: string
+          state?: string | null
+          user_id: string
+          visited_on?: string | null
+        }
+        Update: {
+          created_at?: string
+          destination_id?: string | null
+          id?: string
+          kinds?: string[]
+          latitude?: number | null
+          longitude?: number | null
+          note?: string | null
+          place_name?: string
+          state?: string | null
+          user_id?: string
+          visited_on?: string | null
+        }
+        Relationships: []
+      }
+      bucket_list: {
+        Row: {
+          created_at: string
+          destination_id: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          note: string | null
+          place_name: string
+          state: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          destination_id?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          note?: string | null
+          place_name: string
+          state?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          destination_id?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          note?: string | null
+          place_name?: string
+          state?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       admin_users: {
@@ -1910,6 +2000,38 @@ export type Database = {
       }
     }
     Functions: {
+      admin_set_destination_geo: {
+        Args: { p_destination_id: string; p_state: string; p_kinds: string[]; p_latitude: number | null; p_longitude: number | null }
+        Returns: undefined
+      }
+      travel_journey: {
+        Args: { p_user_id: string }
+        Returns: {
+          source: string
+          trip_id: string | null
+          trip_title: string | null
+          role: string | null
+          place_name: string
+          destination_slug: string | null
+          state: string | null
+          kinds: string[]
+          latitude: number | null
+          longitude: number | null
+          visited_on: string | null
+        }[]
+      }
+      trust_summary: {
+        Args: { p_user_ids: string[] }
+        Returns: {
+          user_id: string
+          score: number | null
+          review_count: number
+          avg_rating: number | null
+          trips_organized_completed: number
+          trips_joined_completed: number
+          organizer_cancellations: number
+        }[]
+      }
       can_manage_trip_media: { Args: { p_trip_id: string }; Returns: boolean }
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean }
       my_plan_matches: { Args: never; Returns: { my_plan_id: string; plan_id: string }[] }

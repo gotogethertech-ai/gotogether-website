@@ -105,16 +105,24 @@ export async function getReports(filter: ReportsFilter = {}): Promise<AdminRepor
 
   const clickIds = rows.filter((r) => r.content_type === "click").map((r) => r.content_id);
   const commentIds = rows.filter((r) => r.content_type === "click_comment").map((r) => r.content_id);
-  const [{ data: clicks }, { data: comments }] = await Promise.all([
+  const userIds = rows.filter((r) => r.content_type === "user").map((r) => r.content_id);
+  const tripIds = rows.filter((r) => r.content_type === "trip").map((r) => r.content_id);
+  const [{ data: clicks }, { data: comments }, { data: reportedUsers }, { data: reportedTrips }] = await Promise.all([
     clickIds.length > 0 ? supabase.from("clicks").select("id, title").in("id", clickIds) : Promise.resolve({ data: [] }),
     commentIds.length > 0 ? supabase.from("click_comments").select("id, content").in("id", commentIds) : Promise.resolve({ data: [] }),
+    userIds.length > 0 ? supabase.from("admin_users").select("id, name").in("id", userIds) : Promise.resolve({ data: [] }),
+    tripIds.length > 0 ? supabase.from("trips").select("id, title").in("id", tripIds) : Promise.resolve({ data: [] }),
   ]);
+  const userNameById = new Map((reportedUsers ?? []).map((u) => [u.id, u.name]));
+  const tripTitleById = new Map((reportedTrips ?? []).map((t) => [t.id, t.title]));
   const clickTitleById = new Map((clicks ?? []).map((c) => [c.id, c.title]));
   const commentTextById = new Map((comments ?? []).map((c) => [c.id, c.content]));
 
   return rows.map((r) => {
     let contentSummary: string | null = null;
     if (r.content_type === "click") contentSummary = clickTitleById.get(r.content_id) ?? null;
+    else if (r.content_type === "user") contentSummary = userNameById.get(r.content_id) ?? null;
+    else if (r.content_type === "trip") contentSummary = tripTitleById.get(r.content_id) ?? null;
     else if (r.content_type === "click_comment") {
       const text = commentTextById.get(r.content_id);
       contentSummary = text ? (text.length > 80 ? `${text.slice(0, 80)}…` : text) : null;

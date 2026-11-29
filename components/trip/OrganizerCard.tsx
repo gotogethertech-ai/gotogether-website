@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import type { OrganizerInfo } from "@/lib/trip-details";
 import { slugify } from "@/lib/real-companies";
+import { TrustPill } from "@/components/ui/TrustPill";
 
 function initialsFrom(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -28,14 +29,12 @@ export function OrganizerCard({ organizer }: { organizer: OrganizerInfo }) {
       <div className="flex-1">
         <div className="text-sm font-bold">{organizer.name}</div>
         <div className="text-[11px] text-text-muted">
-          {organizer.tripsHosted} trip{organizer.tripsHosted === 1 ? "" : "s"} hosted
-          &middot; {organizer.responseTime}
+          {organizer.tripsHosted} trip{organizer.tripsHosted === 1 ? "" : "s"} on GoTogether
+          {organizer.responseTime ? <> &middot; {organizer.responseTime}</> : null}
         </div>
         <div className="mt-1.5 flex gap-1.5">
           {organizer.kind === "individual" && organizer.trustScore && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-trust-bg px-2 py-0.5 text-[10px] font-bold text-trust-fg">
-              ⭐ {organizer.trustScore} Trust
-            </span>
+            <TrustPill trust={organizer.trustScore} />
           )}
           {organizer.kind === "company" && organizer.aggregateRating && (
             <span className="inline-flex items-center gap-1 rounded-md bg-trust-bg px-2 py-0.5 text-[10px] font-bold text-trust-fg">

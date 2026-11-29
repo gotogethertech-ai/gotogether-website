@@ -343,7 +343,7 @@ export function ExploreClient() {
         results = [...results].sort((a, b) => lowestPrice(a) - lowestPrice(b));
         break;
       case "Highest Trust":
-        results = [...results].sort((a, b) => Number(b.trust) - Number(a.trust));
+        results = [...results].sort((a, b) => (Number(b.trust) || 0) - (Number(a.trust) || 0));
         break;
       case "Most Members Joined":
         results = [...results].sort((a, b) => joinedOf(b) - joinedOf(a));

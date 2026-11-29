@@ -3,6 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import type { TripDetail, TripStatus } from "@/lib/trip-details";
 import { formatAvailabilityWindow, formatDurationRange, formatFixedDates, formatPrice } from "@/lib/trip-dates";
 import { bestCoverImage } from "@/lib/stock-photos";
+import { fetchTrustFacts, trustLabel } from "@/lib/trust";
 
 /**
  * Shape-only helpers shared between the client (lib/real-trip-details.ts)
@@ -55,11 +56,17 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
     .neq("user_id", trip.organizer_id)
     .order("joined_at", { ascending: true });
 
-  const { data: trustRow } = await supabase
-    .from("trust_scores")
-    .select("score")
-    .eq("user_id", trip.organizer_id)
-    .maybeSingle();
+  // Real counts only — trips this organiser (or company) has published
+  // that are live, running or completed; trust follows the "New traveller
+  // until reviewed" rule (lib/trust.ts).
+  const hostedQuery = supabase
+    .from("trips")
+    .select("id", { count: "exact", head: true })
+    .in("status", ["live", "in_progress", "completed"]);
+  const [trust, { count: hostedCount }] = await Promise.all([
+    fetchTrustFacts(supabase, trip.organizer_id),
+    trip.company_id ? hostedQuery.eq("company_id", trip.company_id) : hostedQuery.eq("organizer_id", trip.organizer_id),
+  ]);
 
   const dest = Array.isArray(trip.destinations) ? trip.destinations[0] : trip.destinations;
   const organizer = Array.isArray(trip.users) ? trip.users[0] : trip.users;
@@ -93,8 +100,8 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
           kind: "company",
           id: trip.company_id ?? undefined,
           name: company?.name ?? "Travel Company",
-          tripsHosted: 1,
-          responseTime: "Usually responds within a day",
+          tripsHosted: hostedCount ?? 1,
+          responseTime: "",
           verified: true,
         }
       : {
@@ -102,9 +109,9 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
           id: trip.organizer_id,
           name: organizer?.name ?? "Trip Organizer",
           avatarUrl: organizer?.avatar_url ?? null,
-          tripsHosted: 1,
-          responseTime: "Usually responds within a day",
-          trustScore: trustRow ? Number(trustRow.score).toFixed(1) : "5.0",
+          tripsHosted: hostedCount ?? 1,
+          responseTime: "",
+          trustScore: trustLabel(trust.score),
           verified: organizer?.verification_status === "id_verified",
         },
     membersJoined: joined,

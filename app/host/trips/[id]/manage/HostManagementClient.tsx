@@ -698,7 +698,7 @@ function RequestRow({
       <div className="flex-1">
         <div className="text-[13px] font-semibold">{applicant.name}</div>
         <div className="text-[11px] text-text-muted">
-          ⭐ {applicant.trustScore} · requested {applicant.requestedDaysAgo} day{applicant.requestedDaysAgo === 1 ? "" : "s"} ago
+          {applicant.trustScore === "New" ? "🌱 New traveller" : `⭐ ${applicant.trustScore}`} · requested {applicant.requestedDaysAgo} day{applicant.requestedDaysAgo === 1 ? "" : "s"} ago
         </div>
       </div>
       <span className={`text-[10.5px] font-semibold ${urgent ? "text-danger" : "text-text-muted"}`}>
@@ -769,7 +769,7 @@ function ParticipantsTab({
                 <div className="flex-1">
                   <div className="text-[13px] font-semibold">{p.name}</div>
                   <div className="text-[11px] text-text-muted">
-                    ⭐ {p.trustScore} · {p.joinedDate}
+                    {p.trustScore === "New" ? "🌱 New traveller" : `⭐ ${p.trustScore}`} · {p.joinedDate}
                   </div>
                 </div>
                 <Link href={`/profile/${p.id}`} className="text-[11px] font-semibold text-primary hover:underline">

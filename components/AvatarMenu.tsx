@@ -62,8 +62,8 @@ export function AvatarMenu({ user }: { user: AuthUser }) {
         >
           <div className="mb-1 border-b border-border-divider px-3 py-2.5">
             <div className="text-[13px] font-semibold font-sans">{user.name}</div>
-            <div className="text-[10.5px] text-trust-fg">
-              ⭐ {user.trustScore.toFixed(1)} Trust Score
+            <div className={`text-[10.5px] ${user.trustScore === null ? "text-text-muted" : "text-trust-fg"}`}>
+              {user.trustScore === null ? "🌱 New traveller · no reviews yet" : `⭐ ${user.trustScore.toFixed(1)} Trust Score`}
             </div>
           </div>
           {MENU_ITEMS.map((item) => (

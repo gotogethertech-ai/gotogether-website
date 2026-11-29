@@ -35,7 +35,8 @@ export type AuthUser = {
    * null until they set one — every avatar surface falls back to the
    * initials circle when this is null. */
   avatarUrl: string | null;
-  trustScore: number;
+  /** null = no published reviews yet ("New traveller"). */
+  trustScore: number | null;
   unreadMessages: number;
   unreadNotifications: number;
   verificationStatus: VerificationStatus;
