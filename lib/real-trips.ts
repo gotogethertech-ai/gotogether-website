@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { CreateTripFields } from "@/lib/create-trip-context";
 import type { HostedTrip } from "@/lib/my-trips-data";
 import { formatTripTiming } from "@/lib/trip-dates";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Real trip creation + "my hosted trips" reads, replacing the previous
@@ -214,7 +215,7 @@ export async function getMyHostedTrips(organizerId: string): Promise<HostedTrip[
       dates,
       membersJoined: memberCounts.get(t.id) ?? 1,
       membersMax: t.max_group_size,
-      imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+      imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
     };
   });
 }

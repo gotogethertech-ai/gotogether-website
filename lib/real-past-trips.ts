@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createPublicServerClient } from "@/lib/supabase/public-server";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Real "Past Trips" homepage showcase — completed trips (status =
@@ -64,7 +65,7 @@ async function fetchRecentCompletedTrips(limit: number): Promise<PastTrip[]> {
       destination: dest?.name ?? "—",
       dates: formatCompletedRange(start, end),
       memberCount: memberCounts.get(t.id) ?? 0,
-      imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+      imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
       imgAlt: dest?.name ?? t.title,
     };
   });

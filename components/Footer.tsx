@@ -11,6 +11,7 @@ const FOOTER_GROUPS: {
     ariaLabel: "Discover",
     links: [
       { label: "Explore Trips", href: "/explore" },
+      { label: "Find Travel Partners", href: "/travel-partners" },
       { label: "Clicks", href: "/clicks" },
       { label: "Destinations", href: "/destinations" },
       { label: "How It Works", href: "/how-it-works" },

@@ -1,6 +1,7 @@
-import Image from "next/image";
+import { SmartImage as Image } from "@/components/ui/SmartImage";
 import Link from "next/link";
 import type { DestinationRow } from "@/lib/destinations-server";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * DestinationCard, per the Destinations Blueprint's Destination Card spec:
@@ -28,11 +29,11 @@ export function DestinationCard({
     <Link href={`/destinations/${destination.slug}`} className="group block">
       <div className={`relative w-full ${height} overflow-hidden rounded-[14px] bg-surface-hover transition-shadow group-hover:shadow-[0_8px_20px_-8px_oklch(20%_0.02_255/0.18)]`}>
         <Image
-          src={destination.cover_image_url ?? "/placeholders/manali.svg"}
+          src={bestCoverImage({ destinationCover: destination.cover_image_url, destinationName: destination.name })}
           alt={`${destination.name}${destination.category ? `, ${destination.category.replace("-", " ")} destination` : ""}`}
           fill
           sizes="(min-width: 1280px) 25vw, (min-width: 900px) 33vw, 50vw"
-          className="object-cover"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
       </div>
       <div className="mt-2 truncate text-[13.5px] font-bold text-text-primary">{destination.name}</div>

@@ -139,6 +139,29 @@ function loadDraft(): { fields: CreateTripFields; furthestStepIndex: number; own
   if (typeof window === "undefined") {
     return { fields: EMPTY_FIELDS, furthestStepIndex: 0, ownerId: null };
   }
+  // "Turn my travel plan into a trip" (/travel-partners/mine) links here
+  // with ?fromPlan=1&destination=<slug>&start=YYYY-MM-DD&end=YYYY-MM-DD —
+  // start a fresh draft seeded with the plan's place and dates.
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("fromPlan") === "1") {
+      const iso = /^\d{4}-\d{2}-\d{2}$/;
+      const start = qs.get("start") ?? "";
+      const end = qs.get("end") ?? "";
+      return {
+        fields: {
+          ...EMPTY_FIELDS,
+          destinationSlug: qs.get("destination") || null,
+          availabilityStart: iso.test(start) ? start : "",
+          availabilityEnd: iso.test(end) ? end : "",
+        },
+        furthestStepIndex: 0,
+        ownerId: null,
+      };
+    }
+  } catch {
+    // fall through to the saved draft
+  }
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return { fields: EMPTY_FIELDS, furthestStepIndex: 0, ownerId: null };

@@ -8,6 +8,7 @@ import type {
 } from "@/lib/host-management-data";
 import type { HostedTrip } from "@/lib/my-trips-data";
 import { formatTripTiming } from "@/lib/trip-dates";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Real Host Trip Management reads + writes, replacing lib/host-management-data.ts's
@@ -138,7 +139,7 @@ export async function getRealHostManagement(
     membersMax: trip.max_group_size,
     pendingRequests: pendingApplicants.length,
     waitingListCount: waitingList.length,
-    imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+    imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
     cancelledReason: trip.cancellation_reason ?? undefined,
   };
 

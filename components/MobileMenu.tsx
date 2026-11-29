@@ -16,6 +16,7 @@ type MobileMenuProps = {
 
 const LOGGED_OUT_ITEMS = [
   { label: "Explore", href: "/explore", primary: true },
+  { label: "Find Travel Partners", href: "/travel-partners" },
   { label: "Clicks", href: "/clicks" },
   { label: "Destinations", href: "/destinations" },
   { label: "Travel Companies", href: "/travel-companies" },
@@ -24,6 +25,7 @@ const LOGGED_OUT_ITEMS = [
 
 const LOGGED_IN_PRIMARY = [
   { label: "Explore", href: "/explore", primary: true },
+  { label: "Find Travel Partners", href: "/travel-partners" },
   { label: "Clicks", href: "/clicks" },
   { label: "My Trips", href: "/my-trips" },
 ];

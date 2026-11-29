@@ -10,9 +10,9 @@ import { WhatsAppSupportButton } from "@/components/WhatsAppSupportButton";
 import { getSiteSetting } from "@/lib/site-settings-server";
 import { SITE_URL } from "@/lib/site";
 
-const TITLE = "GoTogether — Find people already planning your next trip";
+const TITLE = "GoTogether — Don't just travel. Find your people.";
 const DESCRIPTION =
-  "Search a destination, see who's going, and join a trip with real travellers — with profiles, reviews and ID badges, ready to plan with you.";
+  "Join trips already being planned, find travel partners heading your way, and chat before you go. Weekend escapes, Himalayan treks and beach breaks across India.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,20 +31,13 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
-    images: [
-      {
-        url: "/brand/gotogether-logo-512.png",
-        width: 512,
-        height: 512,
-        alt: "GoTogether",
-      },
-    ],
+    // Share image comes from app/opengraph-image.tsx (and per-trip
+    // app/trips/[id]/opengraph-image.tsx).
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/brand/gotogether-logo-512.png"],
   },
 };
 
@@ -68,6 +61,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           href="https://fonts.googleapis.com/css2?family=Google+Sans+Text:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
+        {/* Scroll-reveal content starts hidden until JS marks it visible —
+            keep it readable for visitors without JavaScript. */}
+        <noscript>
+          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
       </head>
       <body className="min-h-full flex flex-col">
         <Suspense fallback={null}>

@@ -1642,6 +1642,138 @@ export type Database = {
           },
         ]
       }
+      travel_plans: {
+        Row: {
+          budget_max: number | null
+          budget_min: number | null
+          created_at: string
+          destination_id: string | null
+          destination_name: string
+          end_date: string
+          flexible_days: number
+          group_size_wanted: number | null
+          id: string
+          note: string | null
+          start_date: string
+          status: string
+          travel_styles: string[]
+          updated_at: string
+          user_id: string
+          women_only: boolean
+        }
+        Insert: {
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          destination_id?: string | null
+          destination_name: string
+          end_date: string
+          flexible_days?: number
+          group_size_wanted?: number | null
+          id?: string
+          note?: string | null
+          start_date: string
+          status?: string
+          travel_styles?: string[]
+          updated_at?: string
+          user_id: string
+          women_only?: boolean
+        }
+        Update: {
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          destination_id?: string | null
+          destination_name?: string
+          end_date?: string
+          flexible_days?: number
+          group_size_wanted?: number | null
+          id?: string
+          note?: string | null
+          start_date?: string
+          status?: string
+          travel_styles?: string[]
+          updated_at?: string
+          user_id?: string
+          women_only?: boolean
+        }
+        Relationships: []
+      }
+      travel_plan_interests: {
+        Row: {
+          created_at: string
+          message: string | null
+          plan_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          message?: string | null
+          plan_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          message?: string | null
+          plan_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      trip_media: {
+        Row: {
+          caption: string | null
+          created_at: string
+          display_order: number
+          id: string
+          media_type: string
+          storage_path: string | null
+          trip_id: string
+          uploaded_by: string
+          url: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          media_type?: string
+          storage_path?: string | null
+          trip_id: string
+          uploaded_by: string
+          url: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          media_type?: string
+          storage_path?: string | null
+          trip_id?: string
+          uploaded_by?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       admin_users: {
@@ -1778,6 +1910,48 @@ export type Database = {
       }
     }
     Functions: {
+      can_manage_trip_media: { Args: { p_trip_id: string }; Returns: boolean }
+      is_blocked_between: { Args: { a: string; b: string }; Returns: boolean }
+      my_plan_matches: { Args: never; Returns: { my_plan_id: string; plan_id: string }[] }
+      browse_travel_plans: {
+        Args: {
+          p_destination?: string
+          p_from?: string
+          p_to?: string
+          p_styles?: string[]
+          p_min_age?: number
+          p_max_age?: number
+          p_gender?: string
+          p_verified_only?: boolean
+          p_women_only?: boolean
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: {
+          id: string
+          user_id: string
+          first_name: string
+          avatar_url: string | null
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          age: number | null
+          gender: string | null
+          trust_score: number | null
+          destination_id: string | null
+          destination_name: string
+          start_date: string
+          end_date: string
+          flexible_days: number
+          budget_min: number | null
+          budget_max: number | null
+          travel_styles: string[]
+          group_size_wanted: number | null
+          women_only: boolean
+          note: string | null
+          interest_count: number
+          viewer_interested: boolean
+          created_at: string
+        }[]
+      }
       admin_add_company_trip_record: {
         Args: {
           p_company_id: string
@@ -2193,6 +2367,8 @@ export type Database = {
         | "new_follower"
         | "click_liked"
         | "click_commented"
+        | "plan_interest"
+        | "plan_match"
       report_content_type:
         | "click"
         | "click_comment"
@@ -2394,6 +2570,8 @@ export const Constants = {
         "new_follower",
         "click_liked",
         "click_commented",
+        "plan_interest",
+        "plan_match",
       ],
       report_content_type: ["click", "click_comment", "trip", "review", "user"],
       report_reason: [

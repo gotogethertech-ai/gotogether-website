@@ -6,6 +6,7 @@ import { createDestination, updateDestination, deactivateDestination, reactivate
 import { Pill, TableSkeleton, EmptyState, ErrorRetry, ConfirmDialog, AdminButton, useLiveAnnouncer } from "@/components/admin/ui";
 import { useAuth } from "@/lib/auth-context";
 import { can } from "@/lib/admin/guard";
+import { uploadDestinationCover } from "@/lib/real-trip-media";
 
 type Action = "deactivate" | "reactivate";
 
@@ -188,6 +189,8 @@ function DestinationDialog({
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [category, setCategory] = useState(destination?.category ?? "");
   const [coverImageUrl, setCoverImageUrl] = useState(destination?.cover_image_url ?? "");
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [coverError, setCoverError] = useState<string | null>(null);
   const [tagline, setTagline] = useState(destination?.tagline ?? "");
   const [description, setDescription] = useState(destination?.description ?? "");
   const [sortOrder, setSortOrder] = useState(String(destination?.sort_order ?? 0));
@@ -295,13 +298,40 @@ function DestinationDialog({
         </div>
 
         <div className="mb-3">
-          <label className="mb-1 block text-[11.5px] font-semibold">Cover image URL</label>
-          <input
-            value={coverImageUrl}
-            onChange={(e) => setCoverImageUrl(e.target.value)}
-            placeholder="/placeholders/manali.svg"
-            className="w-full rounded-lg border border-[oklch(85%_0.005_255)] px-3 py-2 text-[13px]"
-          />
+          <label className="mb-1 block text-[11.5px] font-semibold">Cover image</label>
+          <div className="flex gap-2">
+            <input
+              value={coverImageUrl}
+              onChange={(e) => setCoverImageUrl(e.target.value)}
+              placeholder="Paste an image URL or upload →"
+              className="w-full rounded-lg border border-[oklch(85%_0.005_255)] px-3 py-2 text-[13px]"
+            />
+            <label className="flex flex-none cursor-pointer items-center rounded-lg border border-[oklch(85%_0.005_255)] px-3 text-[12px] font-semibold hover:bg-[oklch(97%_0.003_255)]">
+              {coverUploading ? "Uploading…" : "Upload"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                disabled={coverUploading}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  setCoverUploading(true);
+                  setCoverError(null);
+                  const res = await uploadDestinationCover(slug || slugify(name), file);
+                  setCoverUploading(false);
+                  if (res.error) setCoverError(res.error);
+                  else if (res.url) setCoverImageUrl(res.url);
+                }}
+              />
+            </label>
+          </div>
+          {coverError && <p className="mt-1 text-[11.5px] text-[oklch(45%_0.16_25)]">{coverError}</p>}
+          {coverImageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary pasted URL
+            <img src={coverImageUrl} alt="" className="mt-2 h-24 w-40 rounded-lg object-cover" />
+          )}
         </div>
 
         <div className="mb-3">

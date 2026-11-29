@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import type { ExploreTrip } from "@/lib/mock-data";
 import { formatTripListingDates, formatTripListingBudget } from "@/lib/trip-dates";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Saved Trips (bookmarks) — self-service reads/writes against
@@ -111,7 +112,7 @@ export async function getSavedTrips(): Promise<ExploreTrip[]> {
         members: `${joined}/${t.max_group_size}`,
         budget: formatTripListingBudget({ kind: t.kind, budgetMin: t.budget_min, budgetMax: t.budget_max, price: t.price }),
         type: t.kind === "verified_partner" ? "partner" : "community",
-        imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+        imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
         minAge: t.min_age,
         maxAge: t.max_age,
         genderRestriction: t.gender_restriction,

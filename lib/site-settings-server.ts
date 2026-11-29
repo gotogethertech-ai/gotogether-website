@@ -21,29 +21,27 @@ import type { Database } from "@/lib/supabase/database.types";
  * statically prerenderable while still picking up an admin's change
  * within a minute.
  */
-const getCachedWhatsAppNumber = unstable_cache(
-  async (): Promise<string | null> => {
+/** Keys an admin can set in /admin/settings. */
+export type SiteSettingKey = "whatsapp_support_number" | "hero_video_url";
+
+const getCachedSetting = unstable_cache(
+  async (key: SiteSettingKey): Promise<string | null> => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !anonKey) return null;
 
-    const supabase = createSupabaseClient<Database>(url, anonKey);
-    const { data } = await supabase
-      .from("site_settings")
-      .select("value")
-      .eq("key", "whatsapp_support_number")
-      .maybeSingle();
-    return data?.value ?? null;
+    try {
+      const supabase = createSupabaseClient<Database>(url, anonKey);
+      const { data } = await supabase.from("site_settings").select("value").eq("key", key).maybeSingle();
+      return data?.value?.trim() || null;
+    } catch {
+      return null;
+    }
   },
-  ["site-setting-whatsapp-support-number"],
+  ["site-setting"],
   { revalidate: 60 }
 );
 
-export async function getSiteSetting(key: string): Promise<string | null> {
-  // Only one caller/key exists today (the WhatsApp number) — this stays a
-  // generic-looking function so a second setting can be added later
-  // without a signature change, but for now it just delegates to the one
-  // cached reader.
-  if (key === "whatsapp_support_number") return getCachedWhatsAppNumber();
-  return null;
+export async function getSiteSetting(key: SiteSettingKey): Promise<string | null> {
+  return getCachedSetting(key);
 }

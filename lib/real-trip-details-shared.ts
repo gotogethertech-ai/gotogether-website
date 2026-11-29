@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { TripDetail, TripStatus } from "@/lib/trip-details";
 import { formatAvailabilityWindow, formatDurationRange, formatFixedDates, formatPrice } from "@/lib/trip-dates";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Shape-only helpers shared between the client (lib/real-trip-details.ts)
@@ -33,7 +34,7 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
   const { data: trip, error } = await supabase
     .from("trips")
     .select(
-      "id, title, description, kind, status, availability_start, availability_end, duration_min, duration_max, budget_min, budget_max, fixed_start_date, fixed_end_date, price, original_price, max_group_size, min_age, max_age, gender_restriction, organizer_id, company_id, price_breakdown, inclusions, exclusions, itinerary_days, itinerary_pdf_url, destinations(name, cover_image_url), users!trips_organizer_id_fkey(name, verification_status, avatar_url), companies(name, counsellor_phone)"
+      "id, title, description, kind, status, cover_image_url, availability_start, availability_end, duration_min, duration_max, budget_min, budget_max, fixed_start_date, fixed_end_date, price, original_price, max_group_size, min_age, max_age, gender_restriction, organizer_id, company_id, price_breakdown, inclusions, exclusions, itinerary_days, itinerary_pdf_url, destinations(name, cover_image_url), users!trips_organizer_id_fkey(name, verification_status, avatar_url), companies(name, counsellor_phone)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -86,7 +87,7 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
     originalPriceValue: trip.original_price,
     kind: isPartner ? "partner" : "community",
     status: mapStatus(trip.status, joined, trip.max_group_size),
-    imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+    imgSrc: bestCoverImage({ tripCover: trip.cover_image_url, destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
     organizer: hasCompany
       ? {
           kind: "company",

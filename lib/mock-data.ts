@@ -50,4 +50,10 @@ export type ExploreTrip = {
   startDate?: string | null;
   /** Trip's own cover photo when the organiser uploaded one. */
   coverImageUrl?: string | null;
+  destinationSlug?: string | null;
+  organizerAvatarUrl?: string | null;
+  /** Organiser has passed GoTogether's ID check (verification_status = id_verified). */
+  organizerIdVerified?: boolean;
+  /** Set for verified-partner trips run by a travel company. */
+  companyName?: string | null;
 };

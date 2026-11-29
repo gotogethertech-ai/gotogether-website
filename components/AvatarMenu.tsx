@@ -10,6 +10,7 @@ const MENU_ITEMS = [
   { label: "View Profile", href: "/profile" },
   { label: "My Trips", href: "/my-trips" },
   { label: "Saved Trips", href: "/saved-trips" },
+  { label: "My Travel Plans", href: "/travel-partners/mine" },
   { label: "Trust Score", href: "/trust-safety" },
   { label: "Verification Status", href: "/settings#verification" },
   { label: "Settings", href: "/settings" },

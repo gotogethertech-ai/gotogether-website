@@ -33,8 +33,9 @@ import { AvailabilityDatePicker } from "@/components/ui/AvailabilityDatePicker";
 import { PriceBreakdownEditor } from "@/components/ui/PriceBreakdownEditor";
 import { TagListEditor } from "@/components/ui/InclusionsExclusionsEditor";
 import { ItineraryEditor } from "@/components/ui/ItineraryEditor";
+import { TripMediaManager } from "@/components/trip/TripMediaManager";
 
-type TabKey = "overview" | "requests" | "participants" | "edit";
+type TabKey = "overview" | "requests" | "participants" | "edit" | "photos";
 
 const DURATION_MIN_DAYS = 1;
 const DURATION_MAX_DAYS = 14;
@@ -355,6 +356,7 @@ export function HostManagementClient({ tripId }: { tripId: string }) {
               onRemove={handleRemove}
             />
           )}
+          {activeTab === "photos" && user && <TripMediaManager tripId={tripId} userId={user.id} />}
           {activeTab === "edit" && user && (
             <EditTab tripId={tripId} organizerId={user.id} membersJoined={membersJoined} onSave={handleSaveEdit} />
           )}
@@ -366,6 +368,7 @@ export function HostManagementClient({ tripId }: { tripId: string }) {
 }
 
 const TAB_LABELS: Record<TabKey, string> = {
+  photos: "Photos",
   overview: "Overview",
   requests: "Requests",
   participants: "Participants",
@@ -376,8 +379,9 @@ function tabsForStatus(status: string): TabKey[] {
   // Draft: ONLY Overview, per the blueprint's state matrix. Completed/
   // Cancelled: Overview + read-only Participants, no Requests/Edit.
   if (status === "draft") return ["overview"];
-  if (status === "completed" || status === "cancelled") return ["overview", "participants"];
-  return ["overview", "requests", "participants", "edit"];
+  if (status === "cancelled") return ["overview", "participants"];
+  if (status === "completed") return ["overview", "participants", "photos"];
+  return ["overview", "requests", "participants", "photos", "edit"];
 }
 
 function StatusPill({ status }: { status: string }) {

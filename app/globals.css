@@ -184,3 +184,134 @@ input:focus-visible,
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Motion system (homepage redesign)
+   Every animation below is disabled under prefers-reduced-motion.
+--------------------------------------------------------------------- */
+
+/* Slow "Ken Burns" drift for hero / backdrop photos. */
+@keyframes kenBurns {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.16) translate3d(-1.5%, -1%, 0); }
+}
+.ken-burns {
+  animation: kenBurns 14s ease-out both;
+  will-change: transform;
+}
+
+/* Infinite horizontal marquee (partner strip). The track holds two copies
+   of the content; translating by -50% loops seamlessly. */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Scroll reveal — <Reveal> toggles .is-visible via IntersectionObserver. */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.reveal-scale {
+  transform: scale(0.96);
+}
+.reveal-scale.is-visible {
+  transform: none;
+}
+
+/* Hero scroll cue. */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.float-y {
+  animation: floatY 2.4s ease-in-out infinite;
+}
+
+/* Skeleton shimmer for loading states. */
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-hover) 0%,
+    oklch(97.5% 0.004 255) 50%,
+    var(--color-surface-hover) 100%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Animated gradient underline for hero accent words. */
+.text-gradient-sunrise {
+  background: linear-gradient(90deg, oklch(80% 0.15 70), oklch(72% 0.18 40), oklch(70% 0.17 15));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* How-it-works connector line drawing in. */
+.draw-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: stroke-dashoffset 1600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.is-visible .draw-line {
+  stroke-dashoffset: 0;
+}
+
+/* Smooth cross-page transitions (View Transitions API; no-op where unsupported). */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+/* Hide horizontal scrollbars on snap carousels while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .marquee-track,
+  .float-y,
+  .skeleton {
+    animation: none;
+  }
+  .reveal,
+  .reveal-scale {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .draw-line {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

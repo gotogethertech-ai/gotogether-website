@@ -109,7 +109,22 @@ export function ExploreClient() {
     const raw = searchParams.get("gender");
     return raw === "women_only" || raw === "men_only" ? raw : "any";
   });
-  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]>("Best Match");
+  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]>(() => {
+    const raw = searchParams.get("sort");
+    const bySlug: Record<string, (typeof SORT_OPTIONS)[number]> = {
+      newest: "Newest",
+      "leaving-soon": "Leaving Soon",
+      "lowest-budget": "Lowest Budget",
+      "highest-trust": "Highest Trust",
+    };
+    return (raw && bySlug[raw]) || "Best Match";
+  });
+  // ?month=YYYY-MM from the homepage hero search: keep trips whose
+  // joinable window / departure overlaps that calendar month.
+  const [month, setMonth] = useState<string>(() => {
+    const raw = searchParams.get("month") ?? "";
+    return /^\d{4}-\d{2}$/.test(raw) ? raw : "";
+  });
   const [sortOpen, setSortOpen] = useState(false);
   const [allFiltersOpen, setAllFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -297,6 +312,16 @@ export function ExploreClient() {
     if (matchesMeOnly && canFilterByMatch && user) {
       results = results.filter((t) => tripMatchesViewer(t, user));
     }
+    if (month) {
+      const [y, m] = month.split("-").map(Number);
+      const monthStart = new Date(y, m - 1, 1).getTime();
+      const monthEnd = new Date(y, m, 0, 23, 59, 59).getTime();
+      results = results.filter((t) => {
+        const start = t.startDate ? new Date(t.startDate).getTime() : -Infinity;
+        const end = t.deadlineDate ? new Date(t.deadlineDate).getTime() : Infinity;
+        return start <= monthEnd && end >= monthStart;
+      });
+    }
 
     const lowestPrice = (t: ExploreTrip) => t.price ?? t.budgetMin ?? t.budgetMax ?? Number.MAX_SAFE_INTEGER;
     const startTime = (t: ExploreTrip) => {
@@ -362,6 +387,7 @@ export function ExploreClient() {
     canFilterByMatch,
     user,
     sort,
+    month,
   ]);
 
   const activeAllFiltersCount =
@@ -639,6 +665,21 @@ export function ExploreClient() {
               <h1 className="font-display text-xl font-bold">
                 {filtered.length} trip{filtered.length === 1 ? "" : "s"}
                 {destination ? ` to ${destination}` : ""}
+                {month && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMonth("");
+                      const params = new URLSearchParams(searchParams.toString());
+                      params.delete("month");
+                      router.replace(`/explore${params.toString() ? `?${params}` : ""}`, { scroll: false });
+                    }}
+                    className="ml-2 inline-flex items-center gap-1 rounded-full bg-tile-blue px-2.5 py-0.5 align-middle text-[12px] font-semibold text-primary hover:bg-[oklch(90%_0.05_255)]"
+                    aria-label="Clear month filter"
+                  >
+                    {new Date(`${month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })} ✕
+                  </button>
+                )}
               </h1>
               <div
                 className="relative flex items-center gap-2 text-[12.5px] text-text-tertiary"
