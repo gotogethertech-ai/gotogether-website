@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FollowButton } from "@/components/clicks/FollowButton";
+import { JourneyDashboard } from "@/components/journey/JourneyDashboard";
 import { ReportModal } from "@/components/clicks/ReportModal";
 import { getOrCreateDirectUserChat } from "@/lib/real-chat";
 import { blockUser, isBlocked, unblockUser } from "@/lib/real-travel-plans";
@@ -183,6 +184,15 @@ export function PublicProfileClient({ profile }: { profile: ProfileData }) {
             </div>
             <BadgeRow profile={profile} />
             <TrustScoreBreakdown profile={profile} />
+            <div>
+              <h2 className="mb-3 font-display text-base font-bold">Travel journey</h2>
+              <JourneyDashboard
+                userId={profile.slug}
+                firstName={profile.name.split(" ")[0] ?? ""}
+                initialPlaces={profile.journey ?? []}
+                editable={false}
+              />
+            </div>
             <FollowSummary userId={profile.slug} isSelf={isSelf} />
             <ClicksSection userId={profile.slug} includeDrafts={false} />
             <ReviewsSection profile={profile} />

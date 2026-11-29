@@ -59,11 +59,11 @@ export function ogCard(opts: {
             <div style={{ display: "flex", width: 46, height: 46, borderRadius: 23, background: "#f97316", alignItems: "center", justifyContent: "center", color: "white", fontSize: 22, fontWeight: 800 }}>
               G
             </div>
-            <div style={{ color: "white", fontSize: 30, fontWeight: 800, letterSpacing: -0.5 }}>GoTogether</div>
+            <div style={{ display: "flex", color: "white", fontSize: 30, fontWeight: 800, letterSpacing: -0.5 }}>GoTogether</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
-            <div style={{ color: "#fdba74", fontSize: 26, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>{eyebrow}</div>
-            <div style={{ color: "white", fontSize: title.length > 48 ? 54 : 66, fontWeight: 800, lineHeight: 1.05, marginTop: 10 }}>{title}</div>
+            <div style={{ display: "flex", color: "#fdba74", fontSize: 26, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>{eyebrow}</div>
+            <div style={{ display: "flex", color: "white", fontSize: title.length > 48 ? 54 : 66, fontWeight: 800, lineHeight: 1.05, marginTop: 10 }}>{title}</div>
             {lines.map((l) => (
               <div key={l} style={{ color: "rgba(255,255,255,0.88)", fontSize: 30, marginTop: 14 }}>
                 {l}
@@ -74,7 +74,7 @@ export function ogCard(opts: {
             {badge && (
               <div style={{ display: "flex", background: "#f97316", color: "white", fontSize: 26, fontWeight: 800, padding: "10px 22px", borderRadius: 999 }}>{badge}</div>
             )}
-            <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 24 }}>gotogether.in · Don&apos;t just travel. Find your people.</div>
+            <div style={{ display: "flex", color: "rgba(255,255,255,0.8)", fontSize: 24 }}>{"gotogether.in · Don't just travel. Find your people."}</div>
           </div>
         </div>
       </div>
