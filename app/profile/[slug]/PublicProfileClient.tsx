@@ -1,6 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FollowButton } from "@/components/clicks/FollowButton";
+import { JourneyDashboard } from "@/components/journey/JourneyDashboard";
+import { ReportModal } from "@/components/clicks/ReportModal";
+import { getOrCreateDirectUserChat } from "@/lib/real-chat";
+import { blockUser, isBlocked, unblockUser } from "@/lib/real-travel-plans";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -22,14 +28,32 @@ import type { ProfileData } from "@/lib/profiles-data";
  * Public Profile — Concept C (Balanced Profile with Progressive
  * Disclosure), approved: identity → trust summarized immediately →
  * progressively deeper evidence on scroll. Single generous column, no
- * sidebar. Read-only, reputation-evidence page — never a social feed, no
- * messaging entry point (DMs only exist between shared-trip Members).
+ * sidebar. Reputation-evidence page with Follow / Message / Report /
+ * Block actions for other travellers.
  */
 export function PublicProfileClient({ profile }: { profile: ProfileData }) {
   const { user, requireAuth } = useAuth();
   const [copied, setCopied] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const router = useRouter();
 
   const isSelf = !!user && (user.id === profile.slug || user.name === profile.name);
+
+  useEffect(() => {
+    if (!user || isSelf) return;
+    let cancelled = false;
+    isBlocked(user.id, profile.slug)
+      .then((b) => {
+        if (!cancelled) setBlocked(b);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isSelf, profile.slug]);
 
   function handleShare() {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -41,8 +65,37 @@ export function PublicProfileClient({ profile }: { profile: ProfileData }) {
 
   function handleReport() {
     requireAuth("report this profile", () => {
-      // No real report backend in this frontend-only phase — a real
-      // implementation would open a report form here.
+      setMenuOpen(false);
+      setReporting(true);
+    });
+  }
+
+  function handleBlock() {
+    requireAuth("block this traveller", async () => {
+      if (!user) return;
+      setMenuOpen(false);
+      if (blocked) {
+        const err = await unblockUser(user.id, profile.slug);
+        if (err) return setNotice(err);
+        setBlocked(false);
+        return setNotice("Unblocked.");
+      }
+      if (!window.confirm(`Block ${profile.name.split(" ")[0]}? You won't see each other's travel plans or be able to message each other.`)) return;
+      const err = await blockUser(user.id, profile.slug);
+      if (err) return setNotice(err);
+      setBlocked(true);
+      setNotice("Blocked. You can unblock from this menu any time.");
+    });
+  }
+
+  function handleMessage() {
+    requireAuth("message this traveller", async () => {
+      try {
+        const roomId = await getOrCreateDirectUserChat(profile.slug);
+        router.push(`/messages?room=${roomId}`);
+      } catch (e) {
+        setNotice(e instanceof Error ? e.message.replace(/^ERROR:\s*/, "") : "Couldn't open chat.");
+      }
     });
   }
 
@@ -73,7 +126,16 @@ export function PublicProfileClient({ profile }: { profile: ProfileData }) {
               </Link>
             </div>
           ) : (
-            <div className="mb-5 flex justify-end gap-2">
+            <div className="relative mb-5 flex justify-end gap-2">
+              {!blocked && <FollowButton targetUserId={profile.slug} />}
+              {!blocked && (
+                <button
+                  onClick={handleMessage}
+                  className="rounded-full bg-primary px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-primary-hover"
+                >
+                  💬 Message
+                </button>
+              )}
               <button
                 onClick={handleShare}
                 aria-label="Share profile"
@@ -82,12 +144,28 @@ export function PublicProfileClient({ profile }: { profile: ProfileData }) {
                 ⇪
               </button>
               <button
-                onClick={handleReport}
-                aria-label="Report"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label="More actions"
+                aria-expanded={menuOpen}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-border-input text-text-tertiary hover:bg-surface-hover"
               >
                 ⋮
               </button>
+              {menuOpen && (
+                <div className="absolute top-11 right-0 z-20 w-[200px] rounded-2xl border border-border bg-surface p-1.5 shadow-[0_16px_40px_-12px_oklch(20%_0.02_255/0.3)]">
+                  <button onClick={handleReport} className="block w-full rounded-xl px-3 py-2 text-left text-[13px] hover:bg-surface-hover">
+                    🚩 Report profile
+                  </button>
+                  <button onClick={handleBlock} className="block w-full rounded-xl px-3 py-2 text-left text-[13px] text-danger hover:bg-surface-hover">
+                    {blocked ? "Unblock" : "⛔ Block"}
+                  </button>
+                </div>
+              )}
+              {notice && (
+                <span role="status" className="self-center text-[11.5px] font-semibold text-text-secondary">
+                  {notice}
+                </span>
+              )}
               {copied && (
                 <span role="status" className="self-center text-[11.5px] font-semibold text-trust-fg">
                   Link copied
@@ -96,6 +174,7 @@ export function PublicProfileClient({ profile }: { profile: ProfileData }) {
             </div>
           )}
 
+          {reporting && <ReportModal contentType="user" contentId={profile.slug} onClose={() => setReporting(false)} />}
           <div className="flex flex-col gap-8">
             <ProfileHeader profile={profile} />
             <TrustStrip profile={profile} />
@@ -105,6 +184,15 @@ export function PublicProfileClient({ profile }: { profile: ProfileData }) {
             </div>
             <BadgeRow profile={profile} />
             <TrustScoreBreakdown profile={profile} />
+            <div>
+              <h2 className="mb-3 font-display text-base font-bold">Travel journey</h2>
+              <JourneyDashboard
+                userId={profile.slug}
+                firstName={profile.name.split(" ")[0] ?? ""}
+                initialPlaces={profile.journey ?? []}
+                editable={false}
+              />
+            </div>
             <FollowSummary userId={profile.slug} isSelf={isSelf} />
             <ClicksSection userId={profile.slug} includeDrafts={false} />
             <ReviewsSection profile={profile} />

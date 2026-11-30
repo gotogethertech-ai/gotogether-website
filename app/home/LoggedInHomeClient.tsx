@@ -17,6 +17,7 @@ import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { AvailabilityDateNotice } from "@/components/AvailabilityDateNotice";
 import { createClient } from "@/lib/supabase/client";
 import type { TestimonialRow } from "@/lib/testimonials-server";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Logged-in Home — Concept C from the approved blueprint: one adaptive
@@ -161,7 +162,7 @@ export function LoggedInHomeClient() {
             </div>
             <div className="rail flex gap-3 overflow-x-auto pb-1" role="group" aria-label="Popular destinations">
               {destinations.slice(0, 6).map((d) => (
-                <DestinationChip key={d.id} name={d.name} imgSrc={d.cover_image_url ?? "/placeholders/manali.svg"} />
+                <DestinationChip key={d.id} name={d.name} imgSrc={bestCoverImage({ destinationCover: d.cover_image_url, destinationName: d.name })} />
               ))}
             </div>
           </section>

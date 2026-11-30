@@ -3,6 +3,7 @@ import { createPublicServerClient } from "@/lib/supabase/public-server";
 import type { ExploreTrip } from "@/lib/mock-data";
 import { formatTripListingDates, formatTripListingBudget } from "@/lib/trip-dates";
 import { slugify, dedupeSlugs, type RealCompany } from "@/lib/real-companies";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Server-component counterpart to lib/real-companies.ts — same shaping
@@ -156,7 +157,7 @@ export async function getRealCompanyTripsServer(companyId: string): Promise<Expl
       members: `${joined}/${t.max_group_size}`,
       budget: formatTripListingBudget({ kind: t.kind, budgetMin: t.budget_min, budgetMax: t.budget_max, price: t.price }),
       type: t.kind === "verified_partner" ? "partner" : "community",
-      imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+      imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
       minAge: t.min_age,
       maxAge: t.max_age,
       genderRestriction: t.gender_restriction,

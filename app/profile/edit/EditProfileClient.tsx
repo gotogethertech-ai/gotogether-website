@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth, ageFromDateOfBirth, MINIMUM_AGE, type SessionUser } from "@/lib/auth-context";
 import { createClient } from "@/lib/supabase/client";
+import { safeNextPath } from "@/lib/safe-redirect";
 
 const GENDER_OPTIONS: { value: string; label: string }[] = [
   { value: "male", label: "Male" },
@@ -124,7 +125,8 @@ function EditProfileForm({ user }: { user: SessionUser }) {
   }, [user.id]);
 
   const reason = searchParams.get("reason");
-  const nextPath = searchParams.get("next");
+  const rawNext = searchParams.get("next");
+  const nextPath = rawNext ? safeNextPath(rawNext) : null;
 
   function markDirty<T>(setter: (v: T) => void) {
     return (v: T) => {

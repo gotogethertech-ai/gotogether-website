@@ -119,7 +119,7 @@ export function MyProfileClient() {
               <div className="mb-3 flex items-baseline justify-between">
                 <h2 className="font-display text-base font-bold">Travel activity</h2>
                 <Link href="/profile/statistics" className="text-[11.5px] font-semibold text-primary hover:underline">
-                  View statistics →
+                  Travel map & bucket list →
                 </Link>
               </div>
               <StatGrid profile={profile} compact />

@@ -130,8 +130,9 @@ export function NotificationsClient() {
                     </div>
                   </div>
                 );
-                return n.relatedTripId ? (
-                  <Link key={n.id} href={`/trips/${n.relatedTripId}`} onClick={() => handleOpen(n)}>
+                const href = notificationHref(n);
+                return href ? (
+                  <Link key={n.id} href={href} onClick={() => handleOpen(n)}>
                     {content}
                   </Link>
                 ) : (
@@ -147,4 +148,23 @@ export function NotificationsClient() {
       <Footer />
     </>
   );
+}
+
+/** Where tapping a notification goes, by type. */
+function notificationHref(n: Notification): string | null {
+  switch (n.type) {
+    case "plan_interest":
+    case "plan_match":
+      return "/travel-partners/mine";
+    case "join_request_received":
+      return n.relatedTripId ? `/host/trips/${n.relatedTripId}/manage?tab=requests` : "/my-trips";
+    case "new_message":
+      return "/messages";
+    case "verification_decided":
+      return "/settings#verification";
+    case "review_received":
+      return "/profile";
+    default:
+      return n.relatedTripId ? `/trips/${n.relatedTripId}` : null;
+  }
 }

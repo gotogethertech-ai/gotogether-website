@@ -15,8 +15,8 @@ const STEPS = [
   },
   {
     icon: "✓",
-    title: "Verify your identity.",
-    body: "Before you can create or join a trip, you'll confirm your phone, email, and a government-issued ID. It takes a couple of minutes and is usually reviewed within 24 hours.",
+    title: "Set up your profile.",
+    body: "Sign in with Google and add your date of birth and gender before you create or join a trip. Want more trust? Submit a government-issued ID for an ID-verified badge — usually reviewed within 24 hours.",
   },
   {
     icon: "✋",

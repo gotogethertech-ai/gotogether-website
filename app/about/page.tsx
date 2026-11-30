@@ -10,7 +10,7 @@ const VALUES = [
   {
     icon: "🛡️",
     title: "Trust before convenience.",
-    body: "Every traveller verifies their phone, email, and ID before they can create or join a trip. We'd rather ask more of you upfront than leave you guessing who you're travelling with.",
+    body: "Every traveller signs in with a real Google account and completes their profile before joining a trip, and anyone can earn an ID-verified badge checked by our team. Reviews come only from people who actually travelled together.",
   },
   {
     icon: "🔍",

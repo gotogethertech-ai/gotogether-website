@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ScrollRow } from "@/components/ui/ScrollRow";
 import { Avatar } from "@/components/Avatar";
 import type { ProfileData, Review, TravelHistoryEntry } from "@/lib/profiles-data";
+import { TRUST_DISCLAIMER } from "@/lib/trust";
 
 /** Header — photo/initials, name, city + member since, bio (clamped with
  * expand), verification badges. Shared between Public Profile and My
@@ -91,32 +93,44 @@ export function ProfileHeader({
   );
 }
 
-/** Always-visible glance summary — score+basis, trips completed, as
- * organizer — visually distinct from the fuller StatGrid below it. */
+/** Always-visible glance summary — score (or "New traveller") + basis,
+ * trips completed, as organiser, plus the not-a-guarantee note. */
 export function TrustStrip({ profile }: { profile: ProfileData }) {
-  if (profile.tripsCompleted === 0 && profile.reviewCount === 0) {
-    return (
-      <div className="flex items-center gap-3 rounded-2xl bg-surface-tint px-5 py-4 text-[12.5px] text-text-tertiary">
-        New to GoTogether — building their travel history.
-      </div>
-    );
-  }
+  const isNew = profile.trustScore === null;
   return (
-    <div className="flex flex-wrap items-center gap-5 rounded-2xl bg-surface-tint px-5 py-4">
-      <div>
-        <div className="text-lg font-bold text-trust-fg">⭐ {profile.trustScore.toFixed(1)}</div>
-        <div className="text-[10px] text-text-muted">
-          Trust Score · {profile.reviewCount > 0 ? `from ${profile.reviewCount} reviews` : "no reviews yet"}
+    <div className="rounded-2xl bg-surface-tint px-5 py-4">
+      <div className="flex flex-wrap items-center gap-5">
+        <div>
+          {isNew ? (
+            <div className="text-lg font-bold text-text-secondary">🌱 New traveller</div>
+          ) : (
+            <div className="text-lg font-bold text-trust-fg">⭐ {profile.trustScore!.toFixed(1)}</div>
+          )}
+          <div className="text-[10.5px] text-text-muted">
+            {isNew
+              ? "No reviews yet — a Trust Score appears after their first reviewed trip"
+              : `Trust Score · from ${profile.reviewCount} review${profile.reviewCount === 1 ? "" : "s"}`}
+          </div>
         </div>
+        <div className="h-8 w-px bg-border-divider" aria-hidden="true" />
+        <div className="text-[12.5px] font-semibold text-text-secondary">
+          {profile.tripsCompleted} trip{profile.tripsCompleted === 1 ? "" : "s"} completed
+        </div>
+        <div className="h-8 w-px bg-border-divider" aria-hidden="true" />
+        <div className="text-[12.5px] font-semibold text-text-secondary">{profile.stats.tripsOrganized} as organiser</div>
+        {profile.idVerified && (
+          <>
+            <div className="h-8 w-px bg-border-divider" aria-hidden="true" />
+            <div className="text-[12.5px] font-semibold text-trust-fg">✓ ID verified</div>
+          </>
+        )}
       </div>
-      <div className="h-8 w-px bg-border-divider" aria-hidden="true" />
-      <div className="text-[12.5px] font-semibold text-text-secondary">
-        {profile.tripsCompleted} trip{profile.tripsCompleted === 1 ? "" : "s"} completed
-      </div>
-      <div className="h-8 w-px bg-border-divider" aria-hidden="true" />
-      <div className="text-[12.5px] font-semibold text-text-secondary">
-        {profile.stats.tripsOrganized} as organizer
-      </div>
+      <p className="mt-2.5 text-[10.5px] leading-relaxed text-text-muted">
+        {TRUST_DISCLAIMER}{" "}
+        <Link href="/trust-safety#trust-score" className="font-semibold text-primary hover:underline">
+          How it works
+        </Link>
+      </p>
     </div>
   );
 }
@@ -194,28 +208,62 @@ export function BadgeRow({ profile }: { profile: ProfileData }) {
   );
 }
 
-/** 6 evenly-weighted sub-scores — always visible, never gated behind a
- * click, per the blueprint's "full breakdown public by default" rule. */
+/** Trust Score breakdown — the actual facts the score is built from
+ * (reviews, trips completed, organiser cancellations), never invented
+ * sub-scores. Plus the verification badges and the not-a-guarantee note. */
 export function TrustScoreBreakdown({ profile }: { profile: ProfileData }) {
+  const f = profile.trustFacts;
+  const rows: { icon: string; label: string; value: string; tone?: "neg" }[] = [
+    {
+      icon: "⭐",
+      label: "Average rating from co-travellers",
+      value: f?.avgRating ? `${f.avgRating.toFixed(1)} / 5 · ${f.reviewCount} review${f.reviewCount === 1 ? "" : "s"}` : "No reviews yet",
+    },
+    { icon: "🧭", label: "Trips organised to completion", value: String(f?.tripsOrganizedCompleted ?? profile.stats.tripsOrganized) },
+    { icon: "🎒", label: "Trips joined to completion", value: String(f?.tripsJoinedCompleted ?? profile.stats.tripsJoined) },
+    { icon: "✕", label: "Trips cancelled as organiser", value: String(f?.organizerCancellations ?? 0), tone: "neg" },
+  ];
   return (
     <div>
-      <h2 className="mb-3 font-display text-base font-bold">Trust Score breakdown</h2>
-      <div className="grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
-        {profile.trustBreakdown.map((s) => (
-          <div key={s.label}>
-            <div className="mb-1 flex items-center justify-between text-[12px]">
-              <span className="font-semibold text-text-secondary">{s.label}</span>
-              <span className="font-bold">{s.score.toFixed(1)}</span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-tint">
-              <div
-                className="h-full rounded-full bg-trust-fg"
-                style={{ width: `${(s.score / 10) * 100}%` }}
-              />
-            </div>
-          </div>
-        ))}
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-base font-bold">Trust Score breakdown</h2>
+        <span className={`text-[13px] font-bold ${profile.trustScore === null ? "text-text-tertiary" : "text-trust-fg"}`}>
+          {profile.trustScore === null ? "🌱 New traveller" : `⭐ ${profile.trustScore.toFixed(1)} / 10`}
+        </span>
       </div>
+      <ul className="divide-y divide-border-divider overflow-hidden rounded-2xl ring-1 ring-border-divider">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="flex items-center gap-2.5 text-[12.5px] text-text-secondary">
+              <span aria-hidden className="w-5 text-center">{r.icon}</span>
+              {r.label}
+            </span>
+            <span className={`text-[12.5px] font-bold ${r.tone === "neg" && r.value !== "0" ? "text-danger" : "text-text-primary"}`}>{r.value}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {profile.verifications.map((v) => (
+          <span key={v.label} title={v.description} className="rounded-full bg-trust-bg px-2.5 py-1 text-[11px] font-semibold text-trust-fg">
+            ✓ {v.label}
+          </span>
+        ))}
+        {!profile.idVerified && (
+          <span className="rounded-full bg-surface-tint px-2.5 py-1 text-[11px] font-semibold text-text-muted">ID not verified yet</span>
+        )}
+        {profile.memberSince && (
+          <span className="rounded-full bg-surface-tint px-2.5 py-1 text-[11px] font-semibold text-text-secondary">
+            Member since {profile.memberSince}
+          </span>
+        )}
+      </div>
+      <p className="mt-3 text-[11px] leading-relaxed text-text-muted">
+        The score weighs co-traveller review ratings most, adds credit for trips organised to completion, and deducts for
+        trips cancelled as organiser. {TRUST_DISCLAIMER}{" "}
+        <Link href="/trust-safety#trust-score" className="font-semibold text-primary hover:underline">
+          Learn more
+        </Link>
+      </p>
     </div>
   );
 }

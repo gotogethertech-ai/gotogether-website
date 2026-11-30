@@ -72,7 +72,7 @@ export function ReportModal({
               Report this {contentType === "click_comment" ? "comment" : "Click"}
             </h2>
             <p className="mb-4 text-[12.5px] text-text-tertiary">
-              Tell us what's wrong. Reports are reviewed by our team and kept confidential from the person you're reporting.
+              Tell us what&apos;s wrong. Reports are reviewed by our team and kept confidential from the person you&apos;re reporting.
             </p>
 
             <div className="mb-4 flex flex-col gap-1.5">

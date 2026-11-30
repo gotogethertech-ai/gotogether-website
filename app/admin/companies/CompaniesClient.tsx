@@ -401,11 +401,15 @@ function AddCompanyReviewDialog({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!reviewerQuery.trim()) {
-      setReviewerResults(null);
-      return;
-    }
     let cancelled = false;
+    if (!reviewerQuery.trim()) {
+      Promise.resolve().then(() => {
+        if (!cancelled) setReviewerResults(null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
     Promise.resolve()
       .then(() => getAllUsersForPicker(reviewerQuery))
       .then((rows) => {

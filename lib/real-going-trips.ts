@@ -7,6 +7,7 @@ import type {
   RecentRequest,
 } from "@/lib/my-trips-data";
 import { formatTripTiming, daysUntilAvailabilityStart } from "@/lib/trip-dates";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Real "my relationship to trips I'm going on" reads, replacing the
@@ -143,7 +144,7 @@ export async function getMyGoingTrips(userId: string): Promise<GoingData> {
     const trip = tripsById.get(m.trip_id);
     if (!trip) continue;
     const dest = oneOf(trip.destinations);
-    const imgSrc = dest?.cover_image_url ?? "/placeholders/manali.svg";
+    const imgSrc = bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name });
 
     if (m.status === "accepted") {
       if (trip.status === "in_progress") {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { SmartImage as Image } from "@/components/ui/SmartImage";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -14,6 +14,8 @@ import { getRealExploreTrips } from "@/lib/real-explore";
 import type { ExploreTrip } from "@/lib/mock-data";
 import type { DestinationRow } from "@/lib/destinations-server";
 import { AvailabilityDateNotice } from "@/components/AvailabilityDateNotice";
+import { bestCoverImage } from "@/lib/stock-photos";
+import { PeopleAlsoGoing } from "@/components/partners/PeopleAlsoGoing";
 
 const CATEGORY_META: Record<string, { label: string; icon: string }> = {
   mountains: { label: "Mountains", icon: "🏔️" },
@@ -88,7 +90,7 @@ export function DestinationDetailsClient({ destination }: { destination: Destina
           <div className="flex flex-col gap-5 py-6 min-[600px]:flex-row min-[600px]:items-center">
             <div className="relative h-[160px] w-full flex-none overflow-hidden rounded-2xl bg-surface-hover min-[600px]:h-[150px] min-[600px]:w-[200px]">
               <Image
-                src={destination.cover_image_url ?? "/placeholders/manali.svg"}
+                src={bestCoverImage({ destinationCover: destination.cover_image_url, destinationName: destination.name })}
                 alt={destination.name}
                 fill
                 sizes="200px"
@@ -139,6 +141,10 @@ export function DestinationDetailsClient({ destination }: { destination: Destina
               </AccentButton>
             </div>
           )}
+
+          <div className="-mx-5 sm:-mx-8">
+            <PeopleAlsoGoing destination={destination.name} />
+          </div>
 
           {related.length > 0 && (
             <section>

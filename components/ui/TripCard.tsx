@@ -1,8 +1,9 @@
-import Image from "next/image";
+import { SmartImage as Image } from "@/components/ui/SmartImage";
 import Link from "next/link";
 import { genderRestrictionLabel, formatAgeRange } from "@/lib/trip-dates";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { UrgencyBadge } from "@/components/ui/UrgencyBadge";
+import { TrustPill } from "@/components/ui/TrustPill";
 
 type GenderRestriction = "any" | "women_only" | "men_only";
 
@@ -107,9 +108,7 @@ export function TripCard({ trip }: { trip: FeaturedTrip }) {
           <span className="text-text-tertiary">Available</span> {trip.dates} &middot; {trip.members} joined
         </div>
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-trust-bg px-2 py-0.5 text-[10.5px] font-semibold text-trust-fg">
-            ⭐ {trip.trust} Trust
-          </span>
+          <TrustPill trust={trip.trust} />
           <span className="text-[11px] text-text-muted">{trip.organizer}</span>
         </div>
         <GroupBadges minAge={trip.minAge} maxAge={trip.maxAge} genderRestriction={trip.genderRestriction} />

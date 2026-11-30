@@ -33,8 +33,9 @@ import { AvailabilityDatePicker } from "@/components/ui/AvailabilityDatePicker";
 import { PriceBreakdownEditor } from "@/components/ui/PriceBreakdownEditor";
 import { TagListEditor } from "@/components/ui/InclusionsExclusionsEditor";
 import { ItineraryEditor } from "@/components/ui/ItineraryEditor";
+import { TripMediaManager } from "@/components/trip/TripMediaManager";
 
-type TabKey = "overview" | "requests" | "participants" | "edit";
+type TabKey = "overview" | "requests" | "participants" | "edit" | "photos";
 
 const DURATION_MIN_DAYS = 1;
 const DURATION_MAX_DAYS = 14;
@@ -355,6 +356,7 @@ export function HostManagementClient({ tripId }: { tripId: string }) {
               onRemove={handleRemove}
             />
           )}
+          {activeTab === "photos" && user && <TripMediaManager tripId={tripId} userId={user.id} />}
           {activeTab === "edit" && user && (
             <EditTab tripId={tripId} organizerId={user.id} membersJoined={membersJoined} onSave={handleSaveEdit} />
           )}
@@ -366,6 +368,7 @@ export function HostManagementClient({ tripId }: { tripId: string }) {
 }
 
 const TAB_LABELS: Record<TabKey, string> = {
+  photos: "Photos",
   overview: "Overview",
   requests: "Requests",
   participants: "Participants",
@@ -376,8 +379,9 @@ function tabsForStatus(status: string): TabKey[] {
   // Draft: ONLY Overview, per the blueprint's state matrix. Completed/
   // Cancelled: Overview + read-only Participants, no Requests/Edit.
   if (status === "draft") return ["overview"];
-  if (status === "completed" || status === "cancelled") return ["overview", "participants"];
-  return ["overview", "requests", "participants", "edit"];
+  if (status === "cancelled") return ["overview", "participants"];
+  if (status === "completed") return ["overview", "participants", "photos"];
+  return ["overview", "requests", "participants", "photos", "edit"];
 }
 
 function StatusPill({ status }: { status: string }) {
@@ -694,7 +698,7 @@ function RequestRow({
       <div className="flex-1">
         <div className="text-[13px] font-semibold">{applicant.name}</div>
         <div className="text-[11px] text-text-muted">
-          ⭐ {applicant.trustScore} · requested {applicant.requestedDaysAgo} day{applicant.requestedDaysAgo === 1 ? "" : "s"} ago
+          {applicant.trustScore === "New" ? "🌱 New traveller" : `⭐ ${applicant.trustScore}`} · requested {applicant.requestedDaysAgo} day{applicant.requestedDaysAgo === 1 ? "" : "s"} ago
         </div>
       </div>
       <span className={`text-[10.5px] font-semibold ${urgent ? "text-danger" : "text-text-muted"}`}>
@@ -765,7 +769,7 @@ function ParticipantsTab({
                 <div className="flex-1">
                   <div className="text-[13px] font-semibold">{p.name}</div>
                   <div className="text-[11px] text-text-muted">
-                    ⭐ {p.trustScore} · {p.joinedDate}
+                    {p.trustScore === "New" ? "🌱 New traveller" : `⭐ ${p.trustScore}`} · {p.joinedDate}
                   </div>
                 </div>
                 <Link href={`/profile/${p.id}`} className="text-[11px] font-semibold text-primary hover:underline">

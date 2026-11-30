@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { useAuth } from "@/lib/auth-context";
 import { StatGrid, TrustScoreBreakdown } from "@/components/profile/ProfileSections";
 import { getRealProfileById } from "@/lib/real-profile";
+import { JourneyDashboard } from "@/components/journey/JourneyDashboard";
 import type { ProfileData } from "@/lib/profiles-data";
 
 /**
@@ -68,12 +69,22 @@ export function StatisticsClient() {
     <>
       <Header activePath="/" />
       <main className="flex-1 bg-surface">
-        <div className="mx-auto max-w-[860px] px-8 py-8 pb-20 max-[599px]:px-4">
+        <div className="mx-auto max-w-[1040px] px-8 py-8 pb-20 max-[599px]:px-4">
           <Link href="/profile" className="mb-4 inline-block text-[11.5px] font-semibold text-primary hover:underline">
             ← Back to profile
           </Link>
-          <h1 className="mb-6 font-display text-xl font-bold">Travel activity</h1>
-          <div className="flex flex-col gap-8">
+          <h1 className="mb-1 font-display text-[26px] font-bold tracking-tight">Your travel journey</h1>
+          <p className="mb-6 text-[13.5px] text-text-tertiary">
+            Every trip you complete on GoTogether lands here automatically. Add places you&apos;ve been before, and build
+            your bucket list.
+          </p>
+          <div className="flex flex-col gap-10">
+            <JourneyDashboard
+              userId={user.id}
+              firstName={profile.name.split(" ")[0] ?? ""}
+              initialPlaces={profile.journey ?? []}
+              editable
+            />
             <StatGrid profile={profile} />
             <TrustScoreBreakdown profile={profile} />
           </div>

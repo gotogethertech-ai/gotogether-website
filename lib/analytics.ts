@@ -55,7 +55,7 @@ export const analytics = {
  * device id, and attaches basic person properties. Call once after auth
  * resolves (see lib/auth-context.tsx) — safe to call repeatedly, PostHog
  * no-ops if already identified as this id. */
-export function identifyUser(userId: string, props?: { name?: string; email?: string }) {
+export function identifyUser(userId: string, props?: { role?: string }) {
   posthog.identify(userId, props);
 }
 

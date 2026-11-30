@@ -17,7 +17,7 @@ const SECTIONS = [
   },
   {
     title: "3. What other members can see",
-    body: "Your name, profile photo, bio, verification badges, Trust Score, review history, and travel history are visible on your public profile to any signed-in member. Your date of birth and exact contact details (phone, email) are never shown to other members — only used internally for verification and age-eligibility checks.",
+    body: "Your name, profile photo, bio, verification badges, Trust Score, review history, travel history, places visited and bucket list are visible on your public profile. If you post a travel plan, it shows your first name, age (in years), gender, profile photo and badges to anyone browsing Travel Partners. Your date of birth and exact contact details (phone, email) are never shown to other members — only used internally for verification and age-eligibility checks.",
   },
   {
     title: "4. Verification documents",

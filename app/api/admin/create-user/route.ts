@@ -54,7 +54,9 @@ export async function POST(request: Request) {
     .eq("id", authUser.id)
     .maybeSingle();
 
-  if (!callerProfile || (callerProfile.role !== "admin" && callerProfile.role !== "moderator")) {
+  // Admins only — moderators handle content, not account creation (matches
+  // lib/admin/guard.ts, which grants no user-creation capability to them).
+  if (!callerProfile || callerProfile.role !== "admin") {
     return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   }
 
@@ -65,6 +67,12 @@ export async function POST(request: Request) {
 
   if (!name || !email) {
     return NextResponse.json({ error: "Name and email are required." }, { status: 400 });
+  }
+  if (name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return NextResponse.json({ error: "Enter a valid name and email address." }, { status: 400 });
+  }
+  if (phone && !/^\+?[0-9 ()-]{7,20}$/.test(phone)) {
+    return NextResponse.json({ error: "Enter a valid phone number (with country code)." }, { status: 400 });
   }
 
   const tempPassword = generateTempPassword();
@@ -108,7 +116,13 @@ export async function POST(request: Request) {
     new_value: { name, email, phone: phone || null },
   });
 
-  return NextResponse.json({ id: created.user.id, tempPassword });
+  // The temporary password is shown ONCE to the admin (there is no
+  // email-invite provider configured, so they relay it out-of-band). It is
+  // never logged or stored, and the response must not be cached anywhere.
+  return NextResponse.json(
+    { id: created.user.id, tempPassword },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 function generateTempPassword(): string {

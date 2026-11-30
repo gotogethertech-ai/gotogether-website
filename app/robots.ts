@@ -19,6 +19,8 @@ export default function robots(): MetadataRoute.Robots {
           "/profile/edit",
           "/create-trip",
           "/access-denied",
+          "/travel-partners/mine",
+          "/travel-partners/new",
         ],
       },
     ],

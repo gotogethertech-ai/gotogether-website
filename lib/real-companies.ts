@@ -3,6 +3,7 @@ import type { ExploreTrip } from "@/lib/mock-data";
 import { formatTripListingDates, formatTripListingBudget } from "@/lib/trip-dates";
 import type { Review } from "@/lib/profiles-data";
 import { shapeReviews } from "@/lib/real-profile";
+import { bestCoverImage } from "@/lib/stock-photos";
 
 /**
  * Real Verified Travel Companies directory — replaces the previous
@@ -342,7 +343,7 @@ export async function getRealCompanyTrips(companyId: string): Promise<ExploreTri
       members: `${joined}/${t.max_group_size}`,
       budget: formatTripListingBudget({ kind: t.kind, budgetMin: t.budget_min, budgetMax: t.budget_max, price: t.price }),
       type: t.kind === "verified_partner" ? "partner" : "community",
-      imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+      imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
       minAge: t.min_age,
       maxAge: t.max_age,
       genderRestriction: t.gender_restriction,

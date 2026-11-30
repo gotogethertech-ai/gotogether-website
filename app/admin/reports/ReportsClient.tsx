@@ -24,9 +24,19 @@ const STATUS_TONE: Record<string, string> = {
   dismissed: "hidden",
 };
 
+const CONTENT_LABEL: Record<string, string> = {
+  click: "Click",
+  click_comment: "Comment",
+  user: "Traveller",
+  trip: "Trip",
+  review: "Review",
+};
+
 function contentHref(row: AdminReportListItem): string | null {
   if (row.content_type === "click") return `/clicks/${row.content_id}`;
   if (row.content_type === "click_comment") return null; // comments have no standalone page
+  if (row.content_type === "user") return `/admin/users/${row.content_id}`;
+  if (row.content_type === "trip") return `/admin/trips/${row.content_id}`;
   return null;
 }
 
@@ -151,7 +161,7 @@ export function ReportsClient() {
                   <tr key={row.id} className="border-b border-[oklch(94%_0.003_255)] last:border-0 align-top">
                     <td className="max-w-[260px] px-4 py-3">
                       <div className="mb-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[oklch(55%_0.01_255)]">
-                        {row.content_type === "click" ? "Click" : "Comment"}
+                        {CONTENT_LABEL[row.content_type] ?? row.content_type}
                       </div>
                       {row.contentSummary ? (
                         href ? (
@@ -164,7 +174,7 @@ export function ReportsClient() {
                       ) : (
                         <span className="text-[oklch(55%_0.01_255)]">Content no longer available</span>
                       )}
-                      {row.details && <div className="mt-1 text-[11px] text-[oklch(50%_0.01_255)]">"{row.details}"</div>}
+                      {row.details && <div className="mt-1 text-[11px] text-[oklch(50%_0.01_255)]">&ldquo;{row.details}&rdquo;</div>}
                     </td>
                     <td className="px-4 py-3 text-[oklch(35%_0.01_255)]">{REASON_LABEL[row.reason] ?? row.reason}</td>
                     <td className="px-4 py-3 text-[oklch(40%_0.01_255)]">{row.reporterName}</td>

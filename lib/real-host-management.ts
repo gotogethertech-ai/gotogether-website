@@ -8,6 +8,8 @@ import type {
 } from "@/lib/host-management-data";
 import type { HostedTrip } from "@/lib/my-trips-data";
 import { formatTripTiming } from "@/lib/trip-dates";
+import { bestCoverImage } from "@/lib/stock-photos";
+import { fetchTrustSummaries, trustLabel } from "@/lib/trust";
 
 /**
  * Real Host Trip Management reads + writes, replacing lib/host-management-data.ts's
@@ -67,18 +69,11 @@ export async function getRealHostManagement(
       .order("joined_at", { ascending: true }),
   ]);
 
-  const trustByUser = new Map<string, number>();
   const userIds = [
     ...(joinRequests ?? []).map((r) => r.user_id),
     ...(members ?? []).map((m) => m.user_id),
   ];
-  if (userIds.length > 0) {
-    const { data: trustRows } = await supabase
-      .from("trust_scores")
-      .select("user_id, score")
-      .in("user_id", Array.from(new Set(userIds)));
-    for (const r of trustRows ?? []) trustByUser.set(r.user_id, Number(r.score));
-  }
+  const trustFacts = await fetchTrustSummaries(supabase, userIds);
 
   const pendingApplicants: PendingApplicant[] = (joinRequests ?? [])
     .filter((r) => r.status === "pending")
@@ -88,7 +83,7 @@ export async function getRealHostManagement(
         id: r.user_id,
         name: u?.name ?? "Traveller",
         initials: u?.initials ?? "?",
-        trustScore: (trustByUser.get(r.user_id) ?? 5).toFixed(1),
+        trustScore: trustLabel(trustFacts.get(r.user_id)?.score),
         requestedDaysAgo: daysAgo(r.requested_at),
         hoursRemaining: hoursRemaining(r.requested_at),
       };
@@ -113,7 +108,7 @@ export async function getRealHostManagement(
       id: m.user_id,
       name: isOrganizer ? "You" : u?.name ?? "Traveller",
       initials: u?.initials ?? "?",
-      trustScore: (trustByUser.get(m.user_id) ?? 5).toFixed(1),
+      trustScore: trustLabel(trustFacts.get(m.user_id)?.score),
       role: isOrganizer ? "organizer" : "member",
       joinedDate: isOrganizer ? "Hosted" : `Joined ${new Date(m.joined_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
     };
@@ -138,7 +133,7 @@ export async function getRealHostManagement(
     membersMax: trip.max_group_size,
     pendingRequests: pendingApplicants.length,
     waitingListCount: waitingList.length,
-    imgSrc: dest?.cover_image_url ?? "/placeholders/manali.svg",
+    imgSrc: bestCoverImage({ destinationCover: dest?.cover_image_url, destinationName: dest?.name }),
     cancelledReason: trip.cancellation_reason ?? undefined,
   };
 

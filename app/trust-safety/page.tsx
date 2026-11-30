@@ -10,7 +10,7 @@ const BEFORE_YOU_JOIN = [
   {
     icon: "👤",
     title: "Organizer profile.",
-    body: "See their Trust Score, verification badges, trips hosted, and response time before requesting to join.",
+    body: "See their Trust Score (or “New traveller” if they haven't been reviewed yet), verification badges, trips on GoTogether and reviews before requesting to join.",
   },
   {
     icon: "⭐",
@@ -28,7 +28,7 @@ const WHAT_WE_VERIFY = [
   {
     icon: "✓",
     title: "Identity verification.",
-    body: "Individuals verify their phone, email, and a government-issued ID before they can create or join trips.",
+    body: "Everyone signs in with a verified Google account and adds their date of birth and gender before creating or joining a trip. Members can also submit a government-issued ID — our team checks it by hand and adds an ID-verified badge. ID verification is optional, so look for the badge.",
   },
   {
     icon: "🏢",
@@ -38,7 +38,7 @@ const WHAT_WE_VERIFY = [
   {
     icon: "📊",
     title: "Trust Score.",
-    body: "Built from verified trip history and reviews from real co-travellers — it reflects past behaviour, not a promise about the future.",
+    body: "Built from co-traveller review ratings (weighted most), trips organised to completion, and deductions for trips cancelled as organiser, on a 0–10 scale. It only appears after someone's first published review; until then they're shown as a “New traveller”. It reflects past behaviour on GoTogether — it is not a background check or a safety guarantee.",
   },
 ];
 
@@ -68,6 +68,7 @@ export default function TrustSafetyPage() {
           </Section>
 
           <Section id="verification" title="What GoTogether verifies">
+            <span id="trust-score" className="block scroll-mt-24" aria-hidden="true" />
             {WHAT_WE_VERIFY.map((item) => (
               <TrustItem key={item.title} {...item} />
             ))}

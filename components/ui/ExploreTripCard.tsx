@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SmartImage as Image } from "@/components/ui/SmartImage";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { useSavedTripIds } from "@/lib/use-saved-trips";
@@ -8,6 +8,7 @@ import type { ExploreTrip } from "@/lib/mock-data";
 import { genderRestrictionLabel, formatAgeRange } from "@/lib/trip-dates";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { UrgencyBadge } from "@/components/ui/UrgencyBadge";
+import { TrustPill } from "@/components/ui/TrustPill";
 
 /**
  * Explore result card — per "Explore Trips Blueprint" Trip Card Specification:
@@ -87,9 +88,7 @@ export function ExploreTripCard({ trip, priority = false }: { trip: ExploreTrip;
             <span className="h-4 w-4 rounded-full bg-surface-avatar" aria-hidden="true" />
             <span className="truncate">{trip.organizer}</span>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-trust-bg px-2 py-0.5 text-[9.5px] font-bold text-trust-fg">
-            ⭐ {trip.trust}
-          </span>
+          {trip.type === "community" && <TrustPill trust={trip.trust} className="text-[9.5px]" />}
         </div>
         <div className="mt-2 flex items-center justify-between border-t border-border-divider pt-2 text-[11px] text-text-muted">
           <span>{trip.members} joined</span>

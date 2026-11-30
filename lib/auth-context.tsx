@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import { getUnreadNotificationCount } from "@/lib/real-notifications";
 import { identifyUser, resetAnalyticsIdentity } from "@/lib/analytics";
+import { fetchTrustFacts } from "@/lib/trust";
 
 /**
  * Client-side auth state + the "protected action" trigger mechanism, per
@@ -112,7 +113,7 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function toAuthUser(row: ProfileForAuthUser, trustScore: number, unreadMessages: number, unreadNotifications: number): SessionUser {
+function toAuthUser(row: ProfileForAuthUser, trustScore: number | null, unreadMessages: number, unreadNotifications: number): SessionUser {
   return {
     id: row.id,
     name: row.name,
@@ -206,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         "id, name, initials, avatar_url, verification_status, account_status, role, created_at";
       const [{ data: profile, error: profileError }, { data: trust }, { data: privateFields }] = await Promise.all([
         supabase.from("users").select(SAFE_USER_COLUMNS).eq("id", authUserId).maybeSingle(),
-        supabase.from("trust_scores").select("score").eq("user_id", authUserId).maybeSingle(),
+        fetchTrustFacts(supabase, authUserId).then((t) => ({ data: t })),
         supabase.rpc("my_private_profile_fields").maybeSingle(),
       ]);
 
@@ -218,28 +219,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await new Promise((r) => setTimeout(r, 400));
         const retry = await supabase.from("users").select(SAFE_USER_COLUMNS).eq("id", authUserId).maybeSingle();
         if (!retry.data) return null;
-        const retryTrust = await supabase.from("trust_scores").select("score").eq("user_id", authUserId).maybeSingle();
+        const retryTrust = await fetchTrustFacts(supabase, authUserId);
         const retryPrivateFields = await supabase.rpc("my_private_profile_fields").maybeSingle();
         const retryUnreadNotifications = await getUnreadNotificationCount(retry.data.id);
         return toAuthUser(
           { ...retry.data, gender: retryPrivateFields.data?.gender ?? null, date_of_birth: retryPrivateFields.data?.date_of_birth ?? null },
-          Number(retryTrust.data?.score ?? 5),
+          retryTrust.score,
           0,
           retryUnreadNotifications
         );
       }
 
-      // Unread messages: no per-room "last read" tracking exists yet (chat
-      // itself is real — lib/real-chat.ts — but nothing marks a room read),
-      // so 0 here is honest rather than a placeholder number. Unread
-      // notifications ARE real now — public.notifications via
-      // lib/real-notifications.ts — even though nothing writes to that
-      // table yet, so this will correctly stay 0 until a write path exists
-      // and then just start working.
+      // Unread messages: no per-room "last read" tracking exists yet, so 0
+      // is honest. Unread notifications are real (join requests, approvals,
+      // messages, reviews, plan matches — see migration ..._notifications).
       const unreadNotifications = await getUnreadNotificationCount(profile.id);
       return toAuthUser(
         { ...profile, gender: privateFields?.gender ?? null, date_of_birth: privateFields?.date_of_birth ?? null },
-        Number(trust?.score ?? 5),
+        trust.score,
         0,
         unreadNotifications
       );
@@ -256,7 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const profile = await loadProfile(session.user.id);
         if (!cancelled) {
           setUser(profile);
-          if (profile) identifyUser(profile.id, { name: profile.name });
+          if (profile) identifyUser(profile.id, { role: profile.role });
         }
       }
       if (!cancelled) setLoading(false);
@@ -272,7 +269,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const profile = await loadProfile(session.user.id);
         setUser(profile);
         setSigningIn(false);
-        if (profile) identifyUser(profile.id, { name: profile.name });
+        if (profile) identifyUser(profile.id, { role: profile.role });
       }
     });
 
@@ -333,6 +330,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (typeof window !== "undefined") {
         const next = window.location.pathname;
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full navigation is intentional: this runs from non-component callbacks without a router
         window.location.href = `/profile/edit?next=${encodeURIComponent(next)}&reason=complete-profile`;
       }
     },

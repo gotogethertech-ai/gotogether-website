@@ -35,7 +35,8 @@ export type AuthUser = {
    * null until they set one — every avatar surface falls back to the
    * initials circle when this is null. */
   avatarUrl: string | null;
-  trustScore: number;
+  /** null = no published reviews yet ("New traveller"). */
+  trustScore: number | null;
   unreadMessages: number;
   unreadNotifications: number;
   verificationStatus: VerificationStatus;
@@ -90,8 +91,8 @@ export function Header({
   const isExploreActive = activePath === "/explore";
   const isMyTripsActive = activePath === "/my-trips";
   const isDestinationsActive = activePath === "/destinations";
+  const isPartnersActive = activePath === "/travel-partners";
   const isClicksActive = activePath === "/clicks";
-  const isSavedTripsActive = activePath === "/saved-trips";
 
   return (
     <>
@@ -138,6 +139,9 @@ export function Header({
               <SearchIcon />
               <Link href="/explore">Explore</Link>
             </span>
+            <NavLink href="/travel-partners" active={isPartnersActive}>
+              Find Partners
+            </NavLink>
             <NavLink href="/destinations" active={isDestinationsActive}>
               Destinations
             </NavLink>
@@ -158,9 +162,6 @@ export function Header({
               <>
                 <NavLink href="/my-trips" active={isMyTripsActive}>
                   My Trips
-                </NavLink>
-                <NavLink href="/saved-trips" active={isSavedTripsActive}>
-                  Saved Trips
                 </NavLink>
               </>
             )}

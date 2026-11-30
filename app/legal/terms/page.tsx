@@ -17,7 +17,7 @@ const SECTIONS = [
   },
   {
     title: "3. Your account and verification",
-    body: "You're responsible for keeping your account secure and for all activity under it. Creating or joining a trip requires completing our identity verification process (phone, email, and a government-issued ID). We may suspend or restrict an account that provides false information or fails verification.",
+    body: "You're responsible for keeping your account secure and for all activity under it. Creating or joining a trip requires signing in with a verified Google account and completing your profile (including date of birth and gender). Members may also submit a government-issued ID for an ID-verified badge. We may suspend or restrict an account that provides false information or fails verification.",
   },
   {
     title: "4. Community and Verified Partner trips",

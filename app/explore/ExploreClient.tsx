@@ -109,7 +109,22 @@ export function ExploreClient() {
     const raw = searchParams.get("gender");
     return raw === "women_only" || raw === "men_only" ? raw : "any";
   });
-  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]>("Best Match");
+  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]>(() => {
+    const raw = searchParams.get("sort");
+    const bySlug: Record<string, (typeof SORT_OPTIONS)[number]> = {
+      newest: "Newest",
+      "leaving-soon": "Leaving Soon",
+      "lowest-budget": "Lowest Budget",
+      "highest-trust": "Highest Trust",
+    };
+    return (raw && bySlug[raw]) || "Best Match";
+  });
+  // ?month=YYYY-MM from the homepage hero search: keep trips whose
+  // joinable window / departure overlaps that calendar month.
+  const [month, setMonth] = useState<string>(() => {
+    const raw = searchParams.get("month") ?? "";
+    return /^\d{4}-\d{2}$/.test(raw) ? raw : "";
+  });
   const [sortOpen, setSortOpen] = useState(false);
   const [allFiltersOpen, setAllFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -297,30 +312,64 @@ export function ExploreClient() {
     if (matchesMeOnly && canFilterByMatch && user) {
       results = results.filter((t) => tripMatchesViewer(t, user));
     }
+    if (month) {
+      const [y, m] = month.split("-").map(Number);
+      const monthStart = new Date(y, m - 1, 1).getTime();
+      const monthEnd = new Date(y, m, 0, 23, 59, 59).getTime();
+      results = results.filter((t) => {
+        const start = t.startDate ? new Date(t.startDate).getTime() : -Infinity;
+        const end = t.deadlineDate ? new Date(t.deadlineDate).getTime() : Infinity;
+        return start <= monthEnd && end >= monthStart;
+      });
+    }
+
+    const lowestPrice = (t: ExploreTrip) => t.price ?? t.budgetMin ?? t.budgetMax ?? Number.MAX_SAFE_INTEGER;
+    const startTime = (t: ExploreTrip) => {
+      const d = t.startDate ?? t.deadlineDate;
+      const ts = d ? new Date(d).getTime() : NaN;
+      return Number.isNaN(ts) ? Number.MAX_SAFE_INTEGER : ts;
+    };
+    const createdTime = (t: ExploreTrip) => (t.createdAt ? new Date(t.createdAt).getTime() : 0);
+    const joinedOf = (t: ExploreTrip) => t.joinedCount ?? Number(t.members.split("/")[0]) ?? 0;
 
     switch (sort) {
+      case "Newest":
+        results = [...results].sort((a, b) => createdTime(b) - createdTime(a));
+        break;
+      case "Leaving Soon":
+        results = [...results].sort((a, b) => startTime(a) - startTime(b));
+        break;
       case "Lowest Budget":
-        results = [...results].sort(
-          (a, b) =>
-            Number(a.budget.replace(/[^\d]/g, "")) -
-            Number(b.budget.replace(/[^\d]/g, ""))
-        );
+        results = [...results].sort((a, b) => lowestPrice(a) - lowestPrice(b));
         break;
       case "Highest Trust":
-        results = [...results].sort((a, b) => Number(b.trust) - Number(a.trust));
+        results = [...results].sort((a, b) => (Number(b.trust) || 0) - (Number(a.trust) || 0));
         break;
       case "Most Members Joined":
-        results = [...results].sort((a, b) => {
-          const aJoined = Number(a.members.split("/")[0]);
-          const bJoined = Number(b.members.split("/")[0]);
-          return bJoined - aJoined;
-        });
+        results = [...results].sort((a, b) => joinedOf(b) - joinedOf(a));
         break;
-      default:
-        // Newest / Leaving Soon / Best Match: mock data has no timestamps to
-        // sort by yet — falls back to publish order until the real API
-        // supplies dates/ranking, same "no invented data" rule as elsewhere.
+      default: {
+        // Best Match: a transparent score, not a black box —
+        //  + trips the viewer is eligible for (age / gender preference)
+        //  + organiser trust (0–10)
+        //  + trips that are filling up (social proof, but not full)
+        //  + departures in the next ~6 weeks
+        const now = Date.now();
+        const score = (t: ExploreTrip) => {
+          let s = 0;
+          if (user && canFilterByMatch && tripMatchesViewer(t, user)) s += 6;
+          s += Number(t.trust) || 0;
+          const max = t.maxGroupSize ?? 0;
+          const joined = joinedOf(t);
+          if (max > 0 && joined < max) s += (joined / max) * 3;
+          if (max > 0 && joined >= max) s -= 4;
+          const days = (startTime(t) - now) / 86_400_000;
+          if (days >= 0 && days <= 42) s += 3 * (1 - days / 42);
+          return s;
+        };
+        results = [...results].sort((a, b) => score(b) - score(a));
         break;
+      }
     }
     return results;
   }, [
@@ -338,6 +387,7 @@ export function ExploreClient() {
     canFilterByMatch,
     user,
     sort,
+    month,
   ]);
 
   const activeAllFiltersCount =
@@ -615,6 +665,21 @@ export function ExploreClient() {
               <h1 className="font-display text-xl font-bold">
                 {filtered.length} trip{filtered.length === 1 ? "" : "s"}
                 {destination ? ` to ${destination}` : ""}
+                {month && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMonth("");
+                      const params = new URLSearchParams(searchParams.toString());
+                      params.delete("month");
+                      router.replace(`/explore${params.toString() ? `?${params}` : ""}`, { scroll: false });
+                    }}
+                    className="ml-2 inline-flex items-center gap-1 rounded-full bg-tile-blue px-2.5 py-0.5 align-middle text-[12px] font-semibold text-primary hover:bg-[oklch(90%_0.05_255)]"
+                    aria-label="Clear month filter"
+                  >
+                    {new Date(`${month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })} ✕
+                  </button>
+                )}
               </h1>
               <div
                 className="relative flex items-center gap-2 text-[12.5px] text-text-tertiary"
