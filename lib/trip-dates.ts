@@ -33,10 +33,28 @@ function shortDate(iso: string): string {
  * day), or "Dates TBD". */
 export function formatAvailabilityWindow(start: string | null, end: string | null): string {
   if (!start && !end) return "Dates TBD";
+  // Single day = dates confirmed by the group's date poll → exact date.
+  if (start && end && start === end) return shortDate(start);
   const mw = readMonthWindow(start, end);
   if (mw) return formatMonthWindow(mw.month, mw.window);
+  // Community trips show a month, never day numbers (the group agrees the
+  // exact dates in the date poll). Older trips still stored with exact
+  // windows are shown by month too: "December 2026", or
+  // "Dec 2026 – Jan 2027" when the window crosses a month. A single-day
+  // window is a group-confirmed date, so that one stays exact.
+  if (start && end && start !== end) return formatMonthSpan(start, end);
   if (start && end && start !== end) return `${shortDate(start)} – ${shortDate(end)}`;
   return shortDate((start ?? end) as string);
+}
+
+/** Month name(s) for a date range, without day numbers. */
+export function formatMonthSpan(start: string, end: string): string {
+  const [sy, sm] = start.split("-").map(Number);
+  const [ey, em] = end.split("-").map(Number);
+  const long = (y: number, m: number) => new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const short = (y: number, m: number) => new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  if (sy === ey && sm === em) return long(sy, sm);
+  return `${short(sy, sm)} – ${short(ey, em)}`;
 }
 
 /** "Weekend (2–3 days)" for the standard lengths, else "4–6 days",
