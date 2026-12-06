@@ -14,6 +14,7 @@ import { PriceTag } from "@/components/ui/PriceTag";
 import { AvailabilityDateNotice } from "@/components/AvailabilityDateNotice";
 import { UrgencyBadge } from "@/components/ui/UrgencyBadge";
 import { TripGallery, type GalleryItem } from "@/components/trip/TripGallery";
+import { DatePoll } from "@/components/trip/DatePoll";
 import { PeopleAlsoGoing } from "@/components/partners/PeopleAlsoGoing";
 import { getTripMediaServer } from "@/lib/trip-media-server";
 import { placeholderForDestination } from "@/lib/stock-photos";
@@ -85,7 +86,7 @@ export default async function TripDetailsPage({
     metaRow.push(
       trip.kind === "partner"
         ? `📅 ${trip.dates}`
-        : `📅 Available ${trip.dates}${trip.duration ? ` · ${trip.duration}` : ""}`
+        : `📅 ${trip.datesConfirmed ? "" : "When: "}${trip.dates}${trip.duration ? ` · ${trip.duration}` : ""}`
     );
   }
   if (trip.tripType) metaRow.push(`🎒 ${trip.tripType}`);
@@ -169,6 +170,18 @@ export default async function TripDetailsPage({
             <ConditionalSection title="Who's going">
               <MembersSection tripId={trip.id} joined={trip.membersJoined} max={trip.membersMax} members={trip.members} />
             </ConditionalSection>
+
+            {trip.kind === "community" && (
+              <ConditionalSection title={trip.datesConfirmed ? "Dates" : "Agree the dates"}>
+                <DatePoll
+                  tripId={trip.id}
+                  windowStart={trip.windowStart ?? null}
+                  windowEnd={trip.windowEnd ?? null}
+                  durationMin={trip.durationMin ?? null}
+                  confirmed={!!trip.datesConfirmed}
+                />
+              </ConditionalSection>
+            )}
 
             <ConditionalSection title="About this trip">
               <p className="text-[13.5px] leading-[1.75] text-text-secondary">

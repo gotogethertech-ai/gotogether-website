@@ -82,7 +82,7 @@ export function ReviewStep({
         <EditLink onClick={() => onEditStep("destination")} />
       </div>
 
-      <Row label={isPartner ? "Dates" : "Availability"} value={timing} onEdit={() => onEditStep("dates")} />
+      <Row label={isPartner ? "Dates" : "When"} value={timing} onEdit={() => onEditStep("dates")} />
       {isPartner ? (
         <Row
           label="Price"

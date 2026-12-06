@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "gotogether:availability-notice-dismissed";
+const STORAGE_KEY = "gotogether:month-notice-dismissed";
 
 /**
  * Explains that the date shown on community trip cards/details is an
@@ -56,7 +56,7 @@ export function AvailabilityDateNotice({ compact = false }: { compact?: boolean 
       >
         <span aria-hidden="true">ℹ️</span>
         <p className="flex-1">
-          This date is when the trip is <strong>available to start</strong>, not a confirmed itinerary.
+          Trips show a <strong>month</strong>, not fixed dates — the group votes on exact dates after joining.
         </p>
         <button
           type="button"
@@ -79,8 +79,8 @@ export function AvailabilityDateNotice({ compact = false }: { compact?: boolean 
         ℹ️
       </span>
       <p className="flex-1">
-        The date on a trip is when it&apos;s <strong>available to start</strong> — not a confirmed journey start
-        and end date. The organizer and group settle exact travel dates together once you join.
+        Community trips show a <strong>month</strong> (and part of the month), not fixed dates — so people heading
+        the same way can find each other. Once you join, the group votes on the exact dates together.
       </p>
       <button
         type="button"

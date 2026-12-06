@@ -1864,6 +1864,54 @@ export type Database = {
         }
         Relationships: []
       }
+      trip_date_options: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          created_by: string
+          end_date: string
+          id: string
+          start_date: string
+          trip_id: string
+        }
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          created_by: string
+          end_date: string
+          id?: string
+          start_date: string
+          trip_id: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string
+          end_date?: string
+          id?: string
+          start_date?: string
+          trip_id?: string
+        }
+        Relationships: []
+      }
+      trip_date_votes: {
+        Row: {
+          created_at: string
+          option_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          option_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          option_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       admin_users: {
@@ -2000,6 +2048,19 @@ export type Database = {
       }
     }
     Functions: {
+      is_trip_participant: { Args: { p_trip_id: string; p_user_id?: string }; Returns: boolean }
+      confirm_trip_dates: { Args: { p_option_id: string }; Returns: undefined }
+      trip_date_poll: {
+        Args: { p_trip_id: string }
+        Returns: {
+          option_id: string
+          start_date: string
+          end_date: string
+          votes: number
+          viewer_voted: boolean
+          confirmed: boolean
+        }[]
+      }
       admin_set_destination_geo: {
         Args: { p_destination_id: string; p_state: string; p_kinds: string[]; p_latitude: number | null; p_longitude: number | null }
         Returns: undefined
@@ -2491,6 +2552,8 @@ export type Database = {
         | "click_commented"
         | "plan_interest"
         | "plan_match"
+        | "date_poll_opened"
+        | "trip_dates_confirmed"
       report_content_type:
         | "click"
         | "click_comment"
@@ -2694,6 +2757,8 @@ export const Constants = {
         "click_commented",
         "plan_interest",
         "plan_match",
+        "date_poll_opened",
+        "trip_dates_confirmed",
       ],
       report_content_type: ["click", "click_comment", "trip", "review", "user"],
       report_reason: [

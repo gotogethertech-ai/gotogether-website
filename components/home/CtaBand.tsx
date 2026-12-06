@@ -31,10 +31,10 @@ export function CtaBand() {
             + Create a trip
           </Link>
           <Link
-            href="/travel-partners/new"
+            href="/travel-partners"
             className="rounded-full bg-white/15 px-7 py-3.5 text-[15px] font-bold text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/25"
           >
-            Post where you want to go
+            See groups forming
           </Link>
         </div>
       </Reveal>

@@ -21,27 +21,26 @@ export function PartnersTeaser({ plans }: { plans: BrowsePlanRow[] }) {
               Friends busy? Don&apos;t cancel the trip.
             </h2>
             <p className="mt-4 max-w-[520px] text-[15.5px] leading-relaxed text-text-tertiary">
-              Tell us where you want to go and roughly when. We&apos;ll show you travellers heading the same way
-              around the same dates &mdash; filter by travel style, age and gender, then follow or message them to
-              plan together.
+              Pick a place and a month. We group nearby places together &mdash; Manali, Kasol and Jibhi count as one
+              area &mdash; so you find people heading your way, then agree the exact dates together.
             </p>
             <ul className="mt-6 space-y-2.5 text-[14px] font-medium text-text-secondary">
-              <li className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-tile-blue text-[12px]">1</span>Post a plan in 30 seconds</li>
-              <li className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-tile-teal text-[12px]">2</span>Get notified when someone matches your dates</li>
-              <li className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-tile-orange text-[12px]">3</span>Chat, then turn it into a trip together</li>
+              <li className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-tile-blue text-[12px]">1</span>Pick a place and a month</li>
+              <li className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-tile-teal text-[12px]">2</span>Join a group already going — or start one</li>
+              <li className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-tile-orange text-[12px]">3</span>Agree exact dates together, then go</li>
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/travel-partners/new"
+                href="/create-trip"
                 className="rounded-full bg-primary px-6 py-3 text-[14.5px] font-bold text-white shadow-[0_10px_24px_-10px_oklch(52%_0.18_255/0.7)] transition-transform hover:scale-[1.03]"
               >
-                Post where you want to go
+                Plan a trip
               </Link>
               <Link
                 href="/travel-partners"
                 className="rounded-full bg-white px-6 py-3 text-[14.5px] font-bold text-text-primary ring-1 ring-border transition-colors hover:ring-primary/40"
               >
-                Browse travellers
+                See groups forming
               </Link>
             </div>
           </Reveal>

@@ -1,13 +1,23 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StepShell } from "./StepShell";
 import { useCreateTrip } from "@/lib/create-trip-context";
-import { RangeSlider } from "@/components/ui/RangeSlider";
-import { AvailabilityDatePicker } from "@/components/ui/AvailabilityDatePicker";
+import { SimilarGroups } from "./SimilarGroups";
+import { getDestinations } from "@/lib/admin/data";
+import {
+  areaForDestination,
+  inSeason,
+  LENGTHS,
+  lengthFromDuration,
+  readMonthWindow,
+  upcomingMonths,
+  windowRange,
+  WINDOWS,
+  type MonthWindow,
+  type TripLength,
+} from "@/lib/areas";
 
-const DURATION_MIN_DAYS = 1;
-const DURATION_MAX_DAYS = 14;
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -115,43 +125,155 @@ export function DatesStep({
     );
   }
 
+  return <CommunityWhen onBack={onBack} onContinue={onContinue} />;
+}
+
+/**
+ * Community trips: month + part of month + trip length — not exact dates.
+ * Exact dates are agreed later by the group (date poll on the trip page),
+ * so "Manali on the 12th" and "Kasol on the 20th" end up in one group.
+ */
+function CommunityWhen({ onBack, onContinue }: { onBack: () => void; onContinue: () => void }) {
+  const { fields, update, markStepComplete } = useCreateTrip();
+  const months = useMemo(() => upcomingMonths(12), []);
+  const existing = readMonthWindow(fields.availabilityStart || null, fields.availabilityEnd || null);
+  const [month, setMonth] = useState<string>(existing?.month ?? "");
+  const [win, setWin] = useState<MonthWindow>(existing?.window ?? "any");
+  const [length, setLength] = useState<TripLength | null>(lengthFromDuration(fields.durationMin, fields.durationMax));
+  const [destName, setDestName] = useState<string | null>(null);
+  const [matchCount, setMatchCount] = useState(0);
+
+  useEffect(() => {
+    if (!fields.destinationSlug) return;
+    let cancelled = false;
+    getDestinations()
+      .then((rows) => {
+        if (!cancelled) setDestName(rows.find((d) => d.slug === fields.destinationSlug)?.name ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [fields.destinationSlug]);
+
+  const range = month ? windowRange(month, win) : null;
+  const area = areaForDestination(destName, fields.destinationSlug);
+  const monthNum = month ? Number(month.split("-")[1]) : null;
+  const valid = !!range && !!length;
+
+  function pick(nextMonth: string, nextWin: MonthWindow, nextLength: TripLength | null) {
+    setMonth(nextMonth);
+    setWin(nextWin);
+    setLength(nextLength);
+    const r = nextMonth ? windowRange(nextMonth, nextWin) : null;
+    const l = LENGTHS.find((x) => x.value === nextLength);
+    update({
+      availabilityStart: r?.start ?? "",
+      availabilityEnd: r?.end ?? "",
+      durationMin: l?.min ?? null,
+      durationMax: l?.max ?? null,
+    });
+  }
+
+  function handleContinue() {
+    if (!valid) return;
+    markStepComplete("dates");
+    onContinue();
+  }
+
+  const chip = (on: boolean, disabled = false) =>
+    `rounded-2xl px-3 py-2.5 text-left transition-all ${
+      disabled
+        ? "cursor-not-allowed bg-surface-tint text-text-faint"
+        : on
+          ? "bg-primary text-white shadow-[0_8px_20px_-10px_oklch(52%_0.18_255/0.8)]"
+          : "bg-surface-tint text-text-secondary hover:bg-surface-hover"
+    }`;
+
   return (
     <StepShell
       step="dates"
-      title="When could you go?"
-      subtitle="Set a window rather than one fixed date — travellers whose own plans fall inside it can still join, even if they're a day or two off."
+      title="When do you want to go?"
+      subtitle="Pick a month — not an exact date. Your group agrees on the exact dates together once people join."
       onBack={onBack}
       onContinue={handleContinue}
-      continueDisabled={false}
-      hasUnsavedInput={!!fields.availabilityStart || !!fields.durationMin}
+      continueDisabled={!valid}
+      continueLabel={matchCount > 0 ? "Create my own instead" : "Continue"}
+      hasUnsavedInput={!!month || !!length}
     >
-      <div className="mb-8">
-        <AvailabilityDatePicker
-          startDate={availabilityStart}
-          endDate={availabilityEnd}
-          minDate={today}
-          onChange={({ start, end }) => update({ availabilityStart: start, availabilityEnd: end })}
-        />
-        <p className="mt-2 text-[11.5px] text-text-tertiary">
-          The trip could begin any day in this range — not a fixed departure date.
-        </p>
+      <div className="mb-6">
+        <p className="mb-2 text-[11px] font-bold tracking-wide text-text-tertiary">MONTH</p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {months.map((m) => {
+            const seasonal = area ? area.bestMonths.includes(m.month) : false;
+            return (
+              <button
+                type="button"
+                key={m.value}
+                onClick={() => pick(m.value, windowRange(m.value, win) ? win : "any", length)}
+                aria-pressed={month === m.value}
+                className={chip(month === m.value)}
+              >
+                <span className="block text-[14px] font-bold">{m.short}</span>
+                <span className="block text-[10.5px] opacity-80">
+                  {m.year}
+                  {seasonal ? " · in season" : ""}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {area && monthNum && (
+          <p className={`mt-2 text-[12px] font-semibold ${inSeason(area, monthNum) ? "text-trust-fg" : "text-[oklch(55%_0.15_60)]"}`}>
+            {inSeason(area, monthNum)
+              ? `👍 Good time for ${area.name}${monthNum === 12 ? " — late December is New Year season, the busiest weeks" : ""}.`
+              : `⚠️ ${area.name} is usually off-season in this month — fewer people travel then.`}
+          </p>
+        )}
+      </div>
+
+      <div className="mb-6">
+        <p className="mb-2 text-[11px] font-bold tracking-wide text-text-tertiary">WHICH PART OF THE MONTH?</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {WINDOWS.map((w) => {
+            const disabled = !!month && !windowRange(month, w.value);
+            return (
+              <button
+                type="button"
+                key={w.value}
+                disabled={disabled || !month}
+                onClick={() => pick(month, w.value, length)}
+                aria-pressed={win === w.value}
+                className={chip(win === w.value && !!month, disabled || !month)}
+              >
+                <span className="block text-[13.5px] font-bold">{w.label}</span>
+                <span className="block text-[10.5px] opacity-80">{disabled ? "Already passed" : w.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-[11.5px] text-text-tertiary">“Any time” matches the most people.</p>
       </div>
 
       <div>
-        <RangeSlider
-          label="DURATION"
-          min={DURATION_MIN_DAYS}
-          max={DURATION_MAX_DAYS}
-          valueMin={durationMin}
-          valueMax={durationMax}
-          minGap={0}
-          onChange={({ min, max }) => update({ durationMin: min, durationMax: max })}
-          formatValue={(days) => `${days} day${days === 1 ? "" : "s"}`}
-        />
-        <p className="mt-2 text-[11.5px] text-text-tertiary">
-          How long the trip could run — travellers planning anywhere in this range can join.
-        </p>
+        <p className="mb-2 text-[11px] font-bold tracking-wide text-text-tertiary">HOW LONG?</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {LENGTHS.map((l) => (
+            <button
+              type="button"
+              key={l.value}
+              onClick={() => pick(month, win, l.value)}
+              aria-pressed={length === l.value}
+              className={chip(length === l.value)}
+            >
+              <span className="block text-[13.5px] font-bold">{l.label}</span>
+              <span className="block text-[10.5px] opacity-80">{l.hint}</span>
+            </button>
+          ))}
+        </div>
       </div>
+
+      <SimilarGroups destinationName={destName} start={range?.start ?? null} end={range?.end ?? null} onCount={setMatchCount} />
     </StepShell>
   );
 }

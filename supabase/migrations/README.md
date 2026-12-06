@@ -9,8 +9,9 @@ features hide themselves or show "launching soon". Nothing breaks.
 | `20261129000100_travel_partners.sql` | Find Travel Partners: `travel_plans`, `travel_plan_interests`, `user_blocks`, `browse_travel_plans()`, `my_plan_matches()`, match/interest notifications, women-only rules, rate limits, and a guard that stops direct messages between blocked users |
 | `20261129000200_trip_media.sql` | Trip photo/video gallery: `trip_media` table plus the public `trip-media` storage bucket and its policies |
 | `20261129000300_trust_journey_notifications.sql` | `trust_summary()` (no default score), destination geography (state, kinds, lat/lng, seeded for launch destinations), `visited_places`, `bucket_list`, `travel_journey()`, `admin_set_destination_geo()`, and notification triggers for join requests, approvals, cancellations, new messages and verification decisions |
+| `20261206000100_month_matching_date_poll.sql` | **Month-based matching:** removes exact dates from existing open community trips and keeps their month. Originals are backed up in `trip_dates_backup`, with a restore query at the bottom of the file. Partner trips keep their fixed dates. Also adds the group **date poll** (`trip_date_options`, `trip_date_votes`, `trip_date_poll()`, `confirm_trip_dates()`) and its notifications. |
 
-Every file is safe to re-run. All three were tested against Postgres 16
+Every file is safe to re-run. All of them were tested against Postgres 16
 with a stand-in for the existing schema (RLS, triggers, re-runs).
 
 ## After applying
