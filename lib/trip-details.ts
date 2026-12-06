@@ -80,6 +80,12 @@ export type TripDetail = {
   // (community) or fixed_end_date (partner) — backing the "2 spots left" /
   // "2 days left" urgency badge, see lib/trip-dates.ts's getUrgencyBadge.
   deadlineDate?: string | null;
+  // Community trips: the month window (availability_start/end) and length,
+  // used by the group date poll; datesConfirmed once the group agreed.
+  windowStart?: string | null;
+  windowEnd?: string | null;
+  durationMin?: number | null;
+  datesConfirmed?: boolean;
   // Verified Partner only — the running company's real id (migration 052's
   // "Message company" / "Talk to our counsellor" actions need this to call
   // get_or_create_company_chat and to read counsellor_phone). Undefined

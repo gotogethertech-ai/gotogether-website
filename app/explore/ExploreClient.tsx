@@ -11,6 +11,7 @@ import { getRealExploreTrips } from "@/lib/real-explore";
 import { getDestinations, type AdminDestinationRow } from "@/lib/admin/data";
 import { useAuth, hasCompleteProfile, tripMatchesViewer, MINIMUM_AGE, ageFromDateOfBirth } from "@/lib/auth-context";
 import { AvailabilityDateNotice } from "@/components/AvailabilityDateNotice";
+import { areaForDestination } from "@/lib/areas";
 
 const SORT_OPTIONS = [
   "Best Match",
@@ -261,10 +262,12 @@ export function ExploreClient() {
   }, [exploreTrips, companyFilter, verifiedOnly, communityOnly]);
 
   const filtered = useMemo(() => {
+    // Area-aware: searching "Manali" also returns Kasol / Tosh / Jibhi
+    // trips (same Manali–Kasol area — one group can do them together).
+    const wantedArea = destination ? areaForDestination(destination) : null;
+    const isExact = (t: ExploreTrip) => !!destination && t.destination.toLowerCase().includes(destination.toLowerCase());
     let results = exploreTrips.filter((t) =>
-      destination
-        ? t.destination.toLowerCase().includes(destination.toLowerCase())
-        : true
+      destination ? isExact(t) || (!!wantedArea && areaForDestination(t.destination)?.slug === wantedArea.slug) : true
     );
     if (companyFilter) {
       results = results.filter((t) => t.organizer === companyFilter);
@@ -370,6 +373,9 @@ export function ExploreClient() {
         results = [...results].sort((a, b) => score(b) - score(a));
         break;
       }
+    }
+    if (destination) {
+      results = [...results.filter(isExact), ...results.filter((t) => !isExact(t))];
     }
     return results;
   }, [
@@ -661,6 +667,13 @@ export function ExploreClient() {
           )}
 
           <div className="min-w-0 flex-1">
+            {destination && areaForDestination(destination) && (
+              <p className="mb-3 rounded-xl bg-tile-blue px-3.5 py-2 text-[12.5px] text-primary">
+                Showing <strong>{destination}</strong> first, then nearby trips in the{" "}
+                <strong>{areaForDestination(destination)!.name}</strong> area ({areaForDestination(destination)!.places}) —
+                one group can do these together.
+              </p>
+            )}
             <div className="mb-5 flex items-center justify-between">
               <h1 className="font-display text-xl font-bold">
                 {filtered.length} trip{filtered.length === 1 ? "" : "s"}

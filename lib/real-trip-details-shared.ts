@@ -125,6 +125,10 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
     maxAge: trip.max_age,
     genderRestriction: trip.gender_restriction,
     deadlineDate: isPartner ? trip.fixed_end_date : trip.availability_end,
+    windowStart: trip.availability_start,
+    windowEnd: trip.availability_end,
+    durationMin: trip.duration_min,
+    datesConfirmed: !isPartner && !!trip.availability_start && trip.availability_start === trip.availability_end,
     companyId: hasCompany ? trip.company_id : undefined,
     companyCounsellorPhone: hasCompany ? company?.counsellor_phone ?? null : undefined,
     ...(isPartner

@@ -78,7 +78,7 @@ export function ExploreTripCard({ trip, priority = false }: { trip: ExploreTrip;
       <div className="p-3.5">
         <div className="mb-0.5 text-[11px] text-text-muted">
           {trip.destination} &middot;{" "}
-          {trip.type === "partner" ? trip.dates : <><span className="text-text-tertiary">Available</span> {trip.dates}</>}
+          {trip.type === "partner" ? trip.dates : <>🗓️ {trip.dates}</>}
         </div>
         <div className="mb-1.5 line-clamp-2 text-sm leading-tight font-bold">
           {trip.title}

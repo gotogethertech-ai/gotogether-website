@@ -105,7 +105,7 @@ export function TripCard({ trip }: { trip: FeaturedTrip }) {
       <div className="p-3.5">
         <div className="mb-1.5 text-sm font-bold">{trip.title}</div>
         <div className="mb-2 text-[11.5px] text-text-muted">
-          <span className="text-text-tertiary">Available</span> {trip.dates} &middot; {trip.members} joined
+          🗓️ {trip.dates} &middot; {trip.members} joined
         </div>
         <div className="flex items-center justify-between">
           <TrustPill trust={trip.trust} />

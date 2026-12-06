@@ -15,6 +15,8 @@
  * trips still had exact dates.
  */
 
+import { readMonthWindow, formatMonthWindow, LENGTHS } from "@/lib/areas";
+
 export type TripTiming = {
   availabilityStart: string | null; // ISO yyyy-mm-dd
   availabilityEnd: string | null;
@@ -26,16 +28,23 @@ function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** "25–30 Aug" (window), "28 Aug" (single day / exact), or "Dates TBD". */
+/** "Late Dec 2026 · New Year" / "December 2026" for month-based trips
+ * (see lib/areas.ts), else "25–30 Aug" (legacy window), "28 Aug" (single
+ * day), or "Dates TBD". */
 export function formatAvailabilityWindow(start: string | null, end: string | null): string {
   if (!start && !end) return "Dates TBD";
+  const mw = readMonthWindow(start, end);
+  if (mw) return formatMonthWindow(mw.month, mw.window);
   if (start && end && start !== end) return `${shortDate(start)} – ${shortDate(end)}`;
   return shortDate((start ?? end) as string);
 }
 
-/** "4–6 days", "5 days", or "" if unset. */
+/** "Weekend (2–3 days)" for the standard lengths, else "4–6 days",
+ * "5 days", or "" if unset. */
 export function formatDurationRange(min: number | null, max: number | null): string {
   if (!min && !max) return "";
+  const std = LENGTHS.find((l) => l.min === min && l.max === max);
+  if (std) return `${std.label} (${std.hint})`;
   if (min && max && min !== max) return `${min}–${max} days`;
   const n = max ?? min;
   return n ? `${n} day${n === 1 ? "" : "s"}` : "";

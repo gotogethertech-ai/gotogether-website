@@ -11,6 +11,7 @@ import { browsePlans, type PlanFilters } from "@/lib/real-travel-plans";
 import { TRAVEL_STYLES, type BrowsePlanRow } from "@/lib/travel-plans";
 import { getDestinations, type AdminDestinationRow } from "@/lib/admin/data";
 import { PHOTOS } from "@/lib/stock-photos";
+import { GroupsForming } from "@/components/partners/GroupsForming";
 
 const PAGE = 24;
 
@@ -142,12 +143,12 @@ export function TravelPartnersClient() {
             Travellers heading your way
           </h1>
           <p className="mt-3 max-w-[560px] text-[15.5px] leading-relaxed text-white/85">
-            See who wants to go where you&apos;re going, around the same dates. Say you&apos;re interested, message them, or
-            post your own plan and let them find you.
+            Pick a place and a month and join a group that&apos;s already forming — or start one and let others heading
+            the same way join you. Exact dates are agreed together inside the group.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/travel-partners/new" className="rounded-full bg-accent px-6 py-3 text-[14.5px] font-bold text-white transition-transform hover:scale-[1.03]">
-              + Post where you want to go
+            <Link href="/create-trip" className="rounded-full bg-accent px-6 py-3 text-[14.5px] font-bold text-white transition-transform hover:scale-[1.03]">
+              + Plan a trip
             </Link>
             {user && (
               <Link href="/travel-partners/mine" className="rounded-full bg-white/15 px-6 py-3 text-[14.5px] font-bold text-white ring-1 ring-white/40 backdrop-blur-md hover:bg-white/25">
@@ -254,8 +255,23 @@ export function TravelPartnersClient() {
         </div>
       </section>
 
+      {/* Groups forming (trips pooled by area + month) */}
+      <section className="mx-auto max-w-(--section-max-width) px-5 pt-8 sm:px-8">
+        <h2 className="font-display text-[22px] font-bold">Groups forming</h2>
+        <p className="mb-4 text-[13.5px] text-text-tertiary">
+          Trips pooled by area and month — e.g. Manali, Kasol and Jibhi all count as the Manali–Kasol area.
+        </p>
+        <GroupsForming destination={destination || undefined} month={month || undefined} />
+      </section>
+
       {/* Results */}
       <section className="mx-auto max-w-(--section-max-width) px-5 py-8 sm:px-8">
+        {!unavailable && plans.length > 0 && (
+          <>
+            <h2 className="font-display text-[22px] font-bold">Individual travellers</h2>
+            <p className="mb-4 text-[13.5px] text-text-tertiary">People who posted where they want to go — say hi or invite them to a group.</p>
+          </>
+        )}
         {unavailable ? (
           <div className="rounded-[28px] bg-surface px-6 py-16 text-center ring-1 ring-border">
             <p className="mb-2 text-[40px]">🧭</p>
@@ -277,27 +293,7 @@ export function TravelPartnersClient() {
               <div key={i} className="h-[340px] rounded-[22px] skeleton" />
             ))}
           </div>
-        ) : plans.length === 0 ? (
-          <div className="rounded-[28px] bg-surface px-6 py-16 text-center ring-1 ring-border">
-            <p className="mb-2 text-[40px]">🏕️</p>
-            <h2 className="font-display text-[22px] font-bold">
-              {activeCount ? "No travellers match these filters yet" : "Be the first to post a plan"}
-            </h2>
-            <p className="mx-auto mt-2 max-w-[440px] text-[14px] text-text-tertiary">
-              Post where you want to go — we&apos;ll notify you the moment someone with overlapping dates posts too.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link href="/travel-partners/new" className="rounded-full bg-accent px-6 py-3 text-[14px] font-bold text-white">
-                + Post my plan
-              </Link>
-              {activeCount > 0 && (
-                <button onClick={clearAll} className="rounded-full bg-surface-tint px-6 py-3 text-[14px] font-bold text-text-secondary">
-                  Clear filters
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
+        ) : plans.length === 0 ? null : (
           <>
             <p className="mb-4 text-[13px] font-semibold text-text-muted">
               {plans.length}

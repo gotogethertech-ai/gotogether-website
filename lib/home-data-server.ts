@@ -5,6 +5,7 @@ import type { ExploreTrip } from "@/lib/mock-data";
 import { bestCoverImage } from "@/lib/stock-photos";
 import { slugify, dedupeSlugs } from "@/lib/real-companies";
 import { getTripCoverPhotos } from "@/lib/trip-media-server";
+import { readMonthWindow } from "@/lib/areas";
 
 /**
  * Server-only data for the redesigned homepage. Every number shown on the
@@ -54,7 +55,10 @@ export type ShowcaseTrip = ExploreTrip & {
 
 function toShowcase(t: ExploreTrip): ShowcaseTrip {
   const start = t.startDate ? new Date(t.startDate).getTime() : NaN;
-  const daysToStart = Number.isNaN(start) ? null : Math.ceil((start - Date.now()) / 86_400_000);
+  // Month-based community trips have no start date yet (the group votes
+  // on it), so no "starts in N days" countdown for them.
+  const monthOnly = t.type === "community" && !!readMonthWindow(t.startDate ?? null, t.deadlineDate ?? null);
+  const daysToStart = monthOnly || Number.isNaN(start) ? null : Math.ceil((start - Date.now()) / 86_400_000);
   const spotsLeft = t.maxGroupSize ? Math.max(0, t.maxGroupSize - (t.joinedCount ?? 0)) : null;
   return { ...t, daysToStart, spotsLeft };
 }

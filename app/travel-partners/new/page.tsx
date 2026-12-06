@@ -1,23 +1,11 @@
-import { Suspense } from "react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { NewPlanClient } from "./NewPlanClient";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Post a travel plan — GoTogether",
-  description: "Tell travellers where you want to go and roughly when. We'll notify you when someone with overlapping dates is going too.",
-};
-
-export default function NewPlanPage() {
-  return (
-    <>
-      <Header activePath="/travel-partners" />
-      <main className="flex-1 bg-surface-alt">
-        <Suspense fallback={null}>
-          <NewPlanClient />
-        </Suspense>
-      </main>
-      <Footer />
-    </>
-  );
+/**
+ * Posting a separate "travel plan" has been merged into Plan a trip:
+ * everyone picks a place + month, sees groups already forming, and joins
+ * one or starts their own. Old links land in the single flow.
+ */
+export default async function NewPlanRedirect({ searchParams }: { searchParams: Promise<{ destination?: string }> }) {
+  await searchParams;
+  redirect("/create-trip");
 }

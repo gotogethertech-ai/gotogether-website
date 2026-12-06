@@ -80,8 +80,8 @@ export function MyPlansClient() {
           </Link>
           <h1 className="mt-1 font-display text-[30px] font-bold tracking-tight">My travel plans</h1>
         </div>
-        <Link href="/travel-partners/new" className="rounded-full bg-accent px-5 py-2.5 text-[14px] font-bold text-white">
-          + New plan
+        <Link href="/create-trip" className="rounded-full bg-accent px-5 py-2.5 text-[14px] font-bold text-white">
+          + Plan a trip
         </Link>
       </div>
 
@@ -114,8 +114,8 @@ export function MyPlansClient() {
           <p className="mx-auto mt-2 max-w-[400px] text-[14px] text-text-tertiary">
             Post where you want to go and travellers with matching dates will find you.
           </p>
-          <Link href="/travel-partners/new" className="mt-5 inline-block rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white">
-            Post my first plan
+          <Link href="/create-trip" className="mt-5 inline-block rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white">
+            Plan a trip
           </Link>
         </div>
       ) : (

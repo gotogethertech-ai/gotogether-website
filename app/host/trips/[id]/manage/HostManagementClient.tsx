@@ -28,27 +28,13 @@ import {
   type EditableTripFields,
 } from "@/lib/real-host-management";
 import { getDestinations, type AdminDestinationRow } from "@/lib/admin/data";
-import { RangeSlider } from "@/components/ui/RangeSlider";
-import { AvailabilityDatePicker } from "@/components/ui/AvailabilityDatePicker";
+import { MonthWindowPicker } from "@/components/ui/MonthWindowPicker";
 import { PriceBreakdownEditor } from "@/components/ui/PriceBreakdownEditor";
 import { TagListEditor } from "@/components/ui/InclusionsExclusionsEditor";
 import { ItineraryEditor } from "@/components/ui/ItineraryEditor";
 import { TripMediaManager } from "@/components/trip/TripMediaManager";
 
 type TabKey = "overview" | "requests" | "participants" | "edit" | "photos";
-
-const DURATION_MIN_DAYS = 1;
-const DURATION_MAX_DAYS = 14;
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function addDays(iso: string, days: number): string {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 /**
  * Host Trip Management — Concept C from the approved blueprint: a compact
@@ -847,7 +833,6 @@ function EditTab({
 }) {
   const [fields, setFields] = useState<EditableTripFields | null>(null);
   const [destinations, setDestinations] = useState<AdminDestinationRow[] | null>(null);
-  const today = useState(() => todayIso())[0];
   const [loadError, setLoadError] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -986,31 +971,22 @@ function EditTab({
         </select>
       </FieldGroup>
 
-      <FieldGroup title="Availability">
-        <AvailabilityDatePicker
-          startDate={fields.availabilityStart || today}
-          endDate={fields.availabilityEnd || addDays(today, 7)}
-          minDate={today}
-          onChange={({ start, end }) => {
+      <FieldGroup title="When">
+        <MonthWindowPicker
+          start={fields.availabilityStart || null}
+          end={fields.availabilityEnd || null}
+          durationMin={fields.durationMin}
+          durationMax={fields.durationMax}
+          onChange={({ start, end, durationMin, durationMax }) => {
             update("availabilityStart", start);
             update("availabilityEnd", end);
+            update("durationMin", durationMin);
+            update("durationMax", durationMax);
           }}
         />
-        <p className="mb-4 mt-2 text-[11.5px] text-text-tertiary">
-          The trip could begin any day in this range — not a fixed departure date.
+        <p className="mt-2 text-[11.5px] text-text-tertiary">
+          A month, not exact dates — agree the exact dates with your group using the date poll on the trip page.
         </p>
-        <RangeSlider
-          label="DURATION"
-          min={DURATION_MIN_DAYS}
-          max={DURATION_MAX_DAYS}
-          valueMin={fields.durationMin ?? 4}
-          valueMax={fields.durationMax ?? 6}
-          onChange={({ min, max }) => {
-            update("durationMin", min);
-            update("durationMax", max);
-          }}
-          formatValue={(days) => `${days} day${days === 1 ? "" : "s"}`}
-        />
       </FieldGroup>
 
       <FieldGroup title="Budget (per person, ₹)">
