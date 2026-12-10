@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
     // cards, and common full-viewport breakpoints) means fewer variants
     // generated per image without changing how anything renders.
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1200, 1920],
+    // Uploaded photos get unique file names and stock photos never change,
+    // so keep optimised copies for 30 days instead of re-processing them.
+    minimumCacheTTL: 2592000,
     imageSizes: [16, 32, 48, 64, 96, 128, 150, 200, 256, 300, 384, 600, 720],
   },
 };

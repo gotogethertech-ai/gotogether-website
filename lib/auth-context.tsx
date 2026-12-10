@@ -205,10 +205,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // my_private_profile_fields() instead, scoped to auth.uid().
       const SAFE_USER_COLUMNS =
         "id, name, initials, avatar_url, verification_status, account_status, role, created_at";
-      const [{ data: profile, error: profileError }, { data: trust }, { data: privateFields }] = await Promise.all([
+      // All four in parallel (the unread count used to wait for the rest).
+      const [{ data: profile, error: profileError }, { data: trust }, { data: privateFields }, unreadCount] = await Promise.all([
         supabase.from("users").select(SAFE_USER_COLUMNS).eq("id", authUserId).maybeSingle(),
         fetchTrustFacts(supabase, authUserId).then((t) => ({ data: t })),
         supabase.rpc("my_private_profile_fields").maybeSingle(),
+        getUnreadNotificationCount(authUserId).catch(() => 0),
       ]);
 
       if (profileError || !profile) {
@@ -233,7 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Unread messages: no per-room "last read" tracking exists yet, so 0
       // is honest. Unread notifications are real (join requests, approvals,
       // messages, reviews, plan matches — see migration ..._notifications).
-      const unreadNotifications = await getUnreadNotificationCount(profile.id);
+      const unreadNotifications = unreadCount;
       return toAuthUser(
         { ...profile, gender: privateFields?.gender ?? null, date_of_birth: privateFields?.date_of_birth ?? null },
         trust.score,
