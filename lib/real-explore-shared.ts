@@ -42,20 +42,18 @@ export async function fetchLiveTrips(supabase: SupaClient, limit?: number): Prom
   );
 
   const tripIds = trips.map((t) => t.id);
-  const memberCounts = new Map<string, number>();
-  if (tripIds.length > 0) {
-    const { data: members } = await supabase
-      .from("trip_members")
-      .select("trip_id")
-      .in("trip_id", tripIds)
-      .eq("status", "accepted");
-    for (const m of members ?? []) {
-      memberCounts.set(m.trip_id, (memberCounts.get(m.trip_id) ?? 0) + 1);
-    }
-  }
-
   const organizerIds = Array.from(new Set(trips.map((t) => t.organizer_id).filter(Boolean)));
-  const trustByOrganizer = await fetchTrustSummaries(supabase, organizerIds);
+  // Member counts and organiser trust are independent — fetch together.
+  const [membersRes, trustByOrganizer] = await Promise.all([
+    tripIds.length > 0
+      ? supabase.from("trip_members").select("trip_id").in("trip_id", tripIds).eq("status", "accepted")
+      : Promise.resolve({ data: [] as { trip_id: string }[] }),
+    fetchTrustSummaries(supabase, organizerIds),
+  ]);
+  const memberCounts = new Map<string, number>();
+  for (const m of membersRes.data ?? []) {
+    memberCounts.set(m.trip_id, (memberCounts.get(m.trip_id) ?? 0) + 1);
+  }
 
   return trips.map((t): ExploreTrip => {
     const dest = Array.isArray(t.destinations) ? t.destinations[0] : t.destinations;

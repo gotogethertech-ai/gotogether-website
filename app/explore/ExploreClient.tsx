@@ -79,7 +79,7 @@ function durationOverlaps(trip: ExploreTrip, bucket: { min: number; max: number 
  * Accessibility section, kept as the primary mechanism until virtualized
  * scroll is wired to a real paginated API).
  */
-export function ExploreClient() {
+export function ExploreClient({ initialTrips }: { initialTrips?: ExploreTrip[] } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
@@ -129,8 +129,10 @@ export function ExploreClient() {
   const [sortOpen, setSortOpen] = useState(false);
   const [allFiltersOpen, setAllFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [exploreTrips, setExploreTrips] = useState<ExploreTrip[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  // Server-rendered first page of trips (cached), so results show
+  // instantly; the client refresh below keeps them current.
+  const [exploreTrips, setExploreTrips] = useState<ExploreTrip[]>(initialTrips ?? []);
+  const [loaded, setLoaded] = useState(!!initialTrips && initialTrips.length > 0);
   const [destinations, setDestinations] = useState<AdminDestinationRow[]>([]);
   const [destinationPickerOpen, setDestinationPickerOpen] = useState(false);
   const destinationPickerRef = useRef<HTMLDivElement>(null);

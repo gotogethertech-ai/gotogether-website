@@ -15,6 +15,9 @@ export function PostHogPageView() {
 
   useEffect(() => {
     if (!pathname) return;
+    // Until PostHog finishes its deferred init, the landing page view is
+    // captured by its loaded() callback (instrumentation-client.ts).
+    if (!(posthog as unknown as { __loaded?: boolean }).__loaded) return;
     const query = searchParams.toString();
     posthog.capture("$pageview", {
       $current_url: query ? `${pathname}?${query}` : pathname,

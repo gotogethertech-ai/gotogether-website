@@ -42,28 +42,23 @@ export async function fetchTripDetail(supabase: SupaClient, id: string): Promise
 
   if (error || !trip) return null;
 
-  const { count: membersJoined } = await supabase
-    .from("trip_members")
-    .select("id", { count: "exact", head: true })
-    .eq("trip_id", id)
-    .eq("status", "accepted");
-
-  const { data: memberRows } = await supabase
-    .from("trip_members")
-    .select("user_id, joined_at, users(name, avatar_url)")
-    .eq("trip_id", id)
-    .eq("status", "accepted")
-    .neq("user_id", trip.organizer_id)
-    .order("joined_at", { ascending: true });
-
-  // Real counts only — trips this organiser (or company) has published
-  // that are live, running or completed; trust follows the "New traveller
-  // until reviewed" rule (lib/trust.ts).
+  // Everything below only needs the trip row, so run it in parallel
+  // (was four sequential round trips).
   const hostedQuery = supabase
     .from("trips")
     .select("id", { count: "exact", head: true })
     .in("status", ["live", "in_progress", "completed"]);
-  const [trust, { count: hostedCount }] = await Promise.all([
+  const [{ count: membersJoined }, { data: memberRows }, trust, { count: hostedCount }] = await Promise.all([
+    supabase.from("trip_members").select("id", { count: "exact", head: true }).eq("trip_id", id).eq("status", "accepted"),
+    supabase
+      .from("trip_members")
+      .select("user_id, joined_at, users(name, avatar_url)")
+      .eq("trip_id", id)
+      .eq("status", "accepted")
+      .neq("user_id", trip.organizer_id)
+      .order("joined_at", { ascending: true }),
+    // Real counts only; trust follows the "New traveller until reviewed"
+    // rule (lib/trust.ts).
     fetchTrustFacts(supabase, trip.organizer_id),
     trip.company_id ? hostedQuery.eq("company_id", trip.company_id) : hostedQuery.eq("organizer_id", trip.organizer_id),
   ]);

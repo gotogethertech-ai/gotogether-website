@@ -106,24 +106,14 @@ export async function getMyTripChats(userId: string): Promise<TripChat[]> {
     .eq("status", "accepted");
   for (const m of members ?? []) memberCounts.set(m.trip_id, (memberCounts.get(m.trip_id) ?? 0) + 1);
 
+  const lastByRoom = await lastMessagesFor(supabase, tripRooms.map((r) => r.id), userId);
   const results: TripChat[] = [];
   for (const room of tripRooms) {
     const trip = tripById.get(room.trip_id);
     if (!trip) continue;
 
-    const { data: lastMsgRows } = await supabase
-      .from("messages")
-      .select("id, body, sender_id, created_at")
-      .eq("room_id", room.id)
-      .order("seq", { ascending: false })
-      .limit(1);
-    const lastMsg = lastMsgRows?.[0];
-
-    let lastMessagePreview = "No messages yet";
-    if (lastMsg) {
-      const senderName = await resolveSenderName(supabase, lastMsg.sender_id, userId);
-      lastMessagePreview = senderName ? `${senderName}: ${lastMsg.body}` : lastMsg.body;
-    }
+    const last = lastByRoom.get(room.id);
+    const lastMessagePreview = last?.preview ?? "No messages yet";
 
     const dates = formatTripTiming({
       availabilityStart: trip.availability_start,
@@ -139,7 +129,7 @@ export async function getMyTripChats(userId: string): Promise<TripChat[]> {
       title: trip.title,
       subtitle: `${dates} · ${count} member${count === 1 ? "" : "s"}`,
       lastMessage: lastMessagePreview,
-      time: lastMsg ? formatRelativeTime(lastMsg.created_at) : "",
+      time: last ? formatRelativeTime(last.createdAt) : "",
       unread: 0, // read-state tracking isn't modeled yet (no last-read column)
       badge: trip.kind === "verified_partner" ? "VP" : String(count),
       badgeVariant: trip.kind === "verified_partner" ? "partner" : "default",
@@ -150,10 +140,40 @@ export async function getMyTripChats(userId: string): Promise<TripChat[]> {
   return results;
 }
 
-async function resolveSenderName(supabase: SupaClient, senderId: string, viewerId: string): Promise<string | null> {
-  if (senderId === viewerId) return null;
-  const { data } = await supabase.from("users").select("name").eq("id", senderId).maybeSingle();
-  return data?.name ?? null;
+/** Latest message per room, fetched for all rooms at once (in parallel)
+ * with sender names resolved in a single query — replaces one-by-one
+ * lookups that made the chat list slow with many conversations. */
+async function lastMessagesFor(
+  supabase: SupaClient,
+  roomIds: string[],
+  viewerId: string
+): Promise<Map<string, { preview: string; createdAt: string }>> {
+  const out = new Map<string, { preview: string; createdAt: string }>();
+  if (roomIds.length === 0) return out;
+  const rows = await Promise.all(
+    roomIds.map((roomId) =>
+      supabase
+        .from("messages")
+        .select("id, body, sender_id, created_at")
+        .eq("room_id", roomId)
+        .order("seq", { ascending: false })
+        .limit(1)
+        .then(({ data }) => ({ roomId, msg: data?.[0] ?? null }))
+    )
+  );
+  const senderIds = Array.from(
+    new Set(rows.map((r) => r.msg?.sender_id).filter((id): id is string => !!id && id !== viewerId))
+  );
+  const { data: senders } = senderIds.length
+    ? await supabase.from("users").select("id, name").in("id", senderIds)
+    : { data: [] as { id: string; name: string }[] };
+  const nameById = new Map((senders ?? []).map((u) => [u.id, u.name]));
+  for (const { roomId, msg } of rows) {
+    if (!msg) continue;
+    const name = msg.sender_id === viewerId ? null : nameById.get(msg.sender_id) ?? null;
+    out.set(roomId, { preview: name ? `${name}: ${msg.body}` : msg.body, createdAt: msg.created_at });
+  }
+  return out;
 }
 
 function logoInitialsFrom(name: string): string {
@@ -206,6 +226,7 @@ export async function getMyDirectChats(userId: string): Promise<DirectChat[]> {
   );
   const profileByUserId = new Map((profileRows ?? []).filter((p) => !!p.id).map((p) => [p.id as string, p]));
 
+  const lastByRoom = await lastMessagesFor(supabase, directRoomIds, userId);
   const results: DirectChat[] = [];
   for (const roomId of directRoomIds) {
     const otherUserId = otherUserIdByRoom.get(roomId);
@@ -223,24 +244,12 @@ export async function getMyDirectChats(userId: string): Promise<DirectChat[]> {
           initials: profile?.initials ?? (profile?.name ?? "?").slice(0, 2).toUpperCase(),
         };
 
-    const { data: lastMsgRows } = await supabase
-      .from("messages")
-      .select("id, body, sender_id, created_at")
-      .eq("room_id", roomId)
-      .order("seq", { ascending: false })
-      .limit(1);
-    const lastMsg = lastMsgRows?.[0];
-    let lastMessagePreview = "No messages yet";
-    if (lastMsg) {
-      const senderName = await resolveSenderName(supabase, lastMsg.sender_id, userId);
-      lastMessagePreview = senderName ? `${senderName}: ${lastMsg.body}` : lastMsg.body;
-    }
-
+    const last = lastByRoom.get(roomId);
     results.push({
       roomId,
       counterpart,
-      lastMessage: lastMessagePreview,
-      time: lastMsg ? formatRelativeTime(lastMsg.created_at) : "",
+      lastMessage: last?.preview ?? "No messages yet",
+      time: last ? formatRelativeTime(last.createdAt) : "",
     });
   }
 
@@ -312,7 +321,7 @@ export async function sendMessage(roomId: string, senderId: string, body: string
 
 /** Resolves a single sender's display name — used by the realtime
  * handler to label an incoming message from someone else, mirroring
- * resolveSenderName's logic for the initial history load. */
+ * lastMessagesFor's name lookup for the initial history load. */
 export async function getSenderName(senderId: string): Promise<string> {
   const supabase = createClient();
   const { data } = await supabase.from("users").select("name").eq("id", senderId).maybeSingle();

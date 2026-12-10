@@ -1,9 +1,10 @@
+import { unstable_cache } from "next/cache";
 import { createPublicServerClient } from "@/lib/supabase/public-server";
 
 export type ServerTripMedia = { url: string; type: "image" | "video"; caption: string | null };
 
-/** Public gallery for a trip page. [] when none (or migration not applied). */
-export async function getTripMediaServer(tripId: string): Promise<ServerTripMedia[]> {
+/** Public gallery for a trip page, cached 60s. [] when none (or migration not applied). */
+export const getTripMediaServer = unstable_cache(async (tripId: string): Promise<ServerTripMedia[]> => {
   try {
     const supabase = createPublicServerClient();
     const { data, error } = await supabase
@@ -17,7 +18,7 @@ export async function getTripMediaServer(tripId: string): Promise<ServerTripMedi
   } catch {
     return [];
   }
-}
+}, ["trip-media"], { revalidate: 60 });
 
 /** First uploaded photo per trip, for listing cards. Empty map on any error. */
 export async function getTripCoverPhotos(tripIds: string[]): Promise<Map<string, string>> {

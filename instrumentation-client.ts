@@ -16,14 +16,29 @@ import posthog from "posthog-js";
  * posthog.capture() call elsewhere in the app is then just a silent
  * no-op instead of breaking the page.
  */
-if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
-  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
+const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+
+// Speed: start analytics once the browser is idle instead of before the
+// app hydrates, so it never delays the first paint or the page becoming
+// tappable. The landing page view is captured on load.
+function initPostHog() {
+  if (!POSTHOG_KEY) return;
+  posthog.init(POSTHOG_KEY, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
-    // We capture pageviews manually (see components/analytics/PostHogPageView.tsx)
-    // since the App Router doesn't do full page loads on navigation, which
-    // is what PostHog's automatic pageview capture relies on.
+    // Page views are captured manually (components/analytics/PostHogPageView.tsx)
+    // because App Router navigations aren't full page loads.
     capture_pageview: false,
     capture_pageleave: true,
     person_profiles: "identified_only",
+    loaded: (ph) => {
+      ph.capture("$pageview", { $current_url: window.location.href });
+    },
   });
+}
+
+if (POSTHOG_KEY && typeof window !== "undefined") {
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+    .requestIdleCallback;
+  if (ric) ric(initPostHog, { timeout: 3000 });
+  else window.setTimeout(initPostHog, 1500);
 }
