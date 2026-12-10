@@ -17,6 +17,7 @@ import { TestimonialCarousel } from "@/components/home/TestimonialCarousel";
 import { CtaBand } from "@/components/home/CtaBand";
 import { Reveal } from "@/components/home/Reveal";
 import { PartnersTeaser } from "@/components/home/PartnersTeaser";
+import { MyTripsPlanning } from "@/components/planning/MyTripsPlanning";
 import { getActiveDestinations } from "@/lib/destinations-server";
 import { getPublishedTestimonials } from "@/lib/testimonials-server";
 import { getRecentCompletedTrips } from "@/lib/real-past-trips";
@@ -67,6 +68,7 @@ export default async function Home() {
     <>
       <Header activePath="/" />
       <main className="flex-1">
+        <MyTripsPlanning className="pt-6 pb-2" />
         <HeroSection stats={stats} videoUrl={heroVideo} />
 
         {companies.length >= MIN_PARTNER_LOGOS && <PartnerMarquee companies={companies} />}
