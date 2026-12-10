@@ -247,13 +247,21 @@ export function HostManagementClient({ tripId }: { tripId: string }) {
             {/* "You're viewing this as it appears to others" framing, per
                 self-critique — a host must never confuse this read-only
                 link with an editable surface. */}
-            <Link
-              href={`/trips/${tripId}`}
-              className="text-[11.5px] font-semibold text-text-tertiary hover:text-primary"
-              title="Opens the public trip page — what travellers see, not editable here"
-            >
-              View as travellers see it →
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href={`/messages?trip=${tripId}`}
+                className="rounded-full bg-primary px-3.5 py-1.5 text-[12px] font-bold text-white hover:bg-primary-hover"
+              >
+                💬 Open group chat
+              </Link>
+              <Link
+                href={`/trips/${tripId}`}
+                className="text-[11.5px] font-semibold text-text-tertiary hover:text-primary"
+                title="Opens the public trip page — what travellers see, not editable here"
+              >
+                View as travellers see it →
+              </Link>
+            </div>
           </div>
 
           <div className="mb-5 flex flex-wrap items-center gap-2 text-[12.5px] text-text-tertiary">

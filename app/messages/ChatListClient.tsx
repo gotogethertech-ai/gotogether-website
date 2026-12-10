@@ -39,6 +39,9 @@ export function ChatListClient() {
   const { user, isLoggedIn, requireAuth } = useAuth();
   const searchParams = useSearchParams();
   const deepLinkRoomId = searchParams.get("room");
+  // ?trip=<tripId> (from a trip page's "Open Trip Chat") opens that trip's
+  // group chat once we've resolved its room.
+  const deepLinkTripId = searchParams.get("trip");
 
   const [authChecked, setAuthChecked] = useState(() => isLoggedIn);
   const [tripChats, setTripChats] = useState<TripChat[]>([]);
@@ -71,6 +74,14 @@ export function ChatListClient() {
       if (deepLinkRoomId) {
         setActiveRoomId(deepLinkRoomId);
         return;
+      }
+      if (deepLinkTripId) {
+        const tripRoomId = await getRoomIdForTrip(deepLinkTripId);
+        if (cancelled) return;
+        if (tripRoomId) {
+          setActiveRoomId(tripRoomId);
+          return;
+        }
       }
       if (trips.length > 0) {
         const roomId = await getRoomIdForTrip(trips[0].tripId);

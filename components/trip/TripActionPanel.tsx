@@ -451,7 +451,7 @@ function resolveCta({
       disabled: false,
       variant: "accent",
       action: "chat",
-      href: `/messages/${trip.id}`,
+      href: `/messages?trip=${trip.id}`,
     };
   }
   if (requested || relationship === "pending") {
