@@ -15,6 +15,7 @@ import { AvailabilityDateNotice } from "@/components/AvailabilityDateNotice";
 import { UrgencyBadge } from "@/components/ui/UrgencyBadge";
 import { TripGallery, type GalleryItem } from "@/components/trip/TripGallery";
 import { DatePoll } from "@/components/trip/DatePoll";
+import { PlanTogether } from "@/components/planning/PlanTogether";
 import { PeopleAlsoGoing } from "@/components/partners/PeopleAlsoGoing";
 import { getTripMediaServer } from "@/lib/trip-media-server";
 import { placeholderForDestination } from "@/lib/stock-photos";
@@ -181,6 +182,14 @@ export default async function TripDetailsPage({
                   confirmed={!!trip.datesConfirmed}
                 />
               </ConditionalSection>
+            )}
+
+            {trip.kind === "community" && trip.organizer.id && (
+              <div id="plan" className="scroll-mt-24">
+                <ConditionalSection title="Plan together">
+                  <PlanTogether tripId={trip.id} organizerId={trip.organizer.id} tripTitle={trip.title} />
+                </ConditionalSection>
+              </div>
             )}
 
             <ConditionalSection title="About this trip">

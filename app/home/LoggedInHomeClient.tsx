@@ -18,6 +18,7 @@ import { AvailabilityDateNotice } from "@/components/AvailabilityDateNotice";
 import { createClient } from "@/lib/supabase/client";
 import type { TestimonialRow } from "@/lib/testimonials-server";
 import { bestCoverImage } from "@/lib/stock-photos";
+import { MyTripsPlanning } from "@/components/planning/MyTripsPlanning";
 
 /**
  * Logged-in Home — Concept C from the approved blueprint: one adaptive
@@ -144,6 +145,7 @@ export function LoggedInHomeClient() {
             {isReturning ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}
           </h1>
         </div>
+        <MyTripsPlanning className="pb-4" />
 
         {activeHostedTrip && (
           <ActiveTripBanner tripId={activeHostedTrip.tripId} title={activeHostedTrip.title} imgSrc={activeHostedTrip.imgSrc} />

@@ -1912,6 +1912,174 @@ export type Database = {
         }
         Relationships: []
       }
+      trip_polls: {
+        Row: {
+          applied_option_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          question: string
+          status: string
+          trip_id: string
+        }
+        Insert: {
+          applied_option_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          kind?: string
+          question: string
+          status?: string
+          trip_id: string
+        }
+        Update: {
+          applied_option_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          question?: string
+          status?: string
+          trip_id?: string
+        }
+        Relationships: []
+      }
+      trip_poll_options: {
+        Row: {
+          budget_max: number | null
+          budget_min: number | null
+          created_at: string
+          created_by: string
+          id: string
+          label: string
+          poll_id: string
+        }
+        Insert: {
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          created_by: string
+          id?: string
+          label: string
+          poll_id: string
+        }
+        Update: {
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          label?: string
+          poll_id?: string
+        }
+        Relationships: []
+      }
+      trip_poll_votes: {
+        Row: {
+          created_at: string
+          option_id: string
+          poll_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          option_id: string
+          poll_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          option_id?: string
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trip_participation: {
+        Row: {
+          note: string | null
+          status: string
+          trip_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          note?: string | null
+          status: string
+          trip_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          note?: string | null
+          status?: string
+          trip_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trip_itinerary_items: {
+        Row: {
+          created_at: string
+          created_by: string
+          day: number
+          details: string | null
+          id: string
+          link: string | null
+          time_label: string | null
+          title: string
+          trip_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          day: number
+          details?: string | null
+          id?: string
+          link?: string | null
+          time_label?: string | null
+          title: string
+          trip_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          day?: number
+          details?: string | null
+          id?: string
+          link?: string | null
+          time_label?: string | null
+          title?: string
+          trip_id?: string
+        }
+        Relationships: []
+      }
+      trip_planning: {
+        Row: {
+          budget_agreed: boolean
+          stay_booked: boolean
+          transport_booked: boolean
+          trip_id: string
+          updated_at: string
+        }
+        Insert: {
+          budget_agreed?: boolean
+          stay_booked?: boolean
+          transport_booked?: boolean
+          trip_id: string
+          updated_at?: string
+        }
+        Update: {
+          budget_agreed?: boolean
+          stay_booked?: boolean
+          transport_booked?: boolean
+          trip_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       admin_users: {
@@ -2048,6 +2216,35 @@ export type Database = {
       }
     }
     Functions: {
+      trip_planning_signals_for: {
+        Args: { p_trip_ids: string[] }
+        Returns: {
+          trip_id: string
+          title: string
+          destination: string | null
+          trip_status: Database["public"]["Enums"]["trip_status"]
+          organizer_id: string
+          people: number
+          message_count: number
+          last_message_at: string | null
+          dates_confirmed: boolean
+          start_date: string | null
+          end_date: string | null
+          window_start: string | null
+          window_end: string | null
+          budget_agreed: boolean
+          confirmed_in: number
+          maybe: number
+          out_count: number
+          itinerary_items: number
+          transport_booked: boolean
+          stay_booked: boolean
+          open_polls: number
+        }[]
+      }
+      my_trip_ids_for_planning: { Args: never; Returns: { trip_id: string }[] }
+      is_trip_organizer: { Args: { p_trip_id: string; p_user_id?: string }; Returns: boolean }
+      apply_budget_poll: { Args: { p_option_id: string }; Returns: undefined }
       is_trip_participant: { Args: { p_trip_id: string; p_user_id?: string }; Returns: boolean }
       confirm_trip_dates: { Args: { p_option_id: string }; Returns: undefined }
       trip_date_poll: {
@@ -2554,6 +2751,7 @@ export type Database = {
         | "plan_match"
         | "date_poll_opened"
         | "trip_dates_confirmed"
+        | "trip_poll_opened"
       report_content_type:
         | "click"
         | "click_comment"
@@ -2759,6 +2957,7 @@ export const Constants = {
         "plan_match",
         "date_poll_opened",
         "trip_dates_confirmed",
+        "trip_poll_opened",
       ],
       report_content_type: ["click", "click_comment", "trip", "review", "user"],
       report_reason: [

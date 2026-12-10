@@ -16,6 +16,7 @@ import {
   getSenderName,
 } from "@/lib/real-chat";
 import { slugify } from "@/lib/real-companies";
+import { TripPlanningBar } from "@/components/planning/TripPlanningBar";
 
 /**
  * Messages — two-pane layout: conversation list (trip group chats +
@@ -257,6 +258,13 @@ export function ChatListClient() {
                       ) : null}
                     </div>
                   </div>
+
+                  {activeTripChat && (
+                    <TripPlanningBar
+                      tripId={activeTripChat.tripId}
+                      refreshKey={Math.min(messages.length, 3)}
+                    />
+                  )}
 
                   <div ref={scrollRef} className="flex-1 overflow-y-auto p-5">
                     {messages.length === 0 ? (
