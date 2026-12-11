@@ -2080,6 +2080,24 @@ export type Database = {
         }
         Relationships: []
       }
+      welcome_messages_sent: {
+        Row: {
+          room_id: string | null
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          room_id?: string | null
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          room_id?: string | null
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       admin_users: {
@@ -2216,6 +2234,19 @@ export type Database = {
       }
     }
     Functions: {
+      admin_welcome_status: {
+        Args: never
+        Returns: {
+          official_account_id: string | null
+          official_name: string | null
+          welcome_message: string | null
+          default_message: string
+          welcomed: number
+          members: number
+        }[]
+      }
+      admin_set_welcome_settings: { Args: { p_account_id: string | null; p_message: string | null }; Returns: undefined }
+      send_welcome_to_existing: { Args: never; Returns: number }
       trip_planning_signals_for: {
         Args: { p_trip_ids: string[] }
         Returns: {

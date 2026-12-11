@@ -6,6 +6,7 @@ import { setSiteSetting } from "@/lib/admin/mutations";
 import { AdminButton, useLiveAnnouncer } from "@/components/admin/ui";
 import { useAuth } from "@/lib/auth-context";
 import { can } from "@/lib/admin/guard";
+import { WelcomeMessageSetting } from "./WelcomeMessageSetting";
 
 const WHATSAPP_KEY = "whatsapp_support_number";
 
@@ -117,6 +118,7 @@ export function SiteSettingsClient() {
         </div>
       )}
 
+      {loaded && !error && <WelcomeMessageSetting canManage={canManage} announce={announce} />}
       {loaded && !error && <HeroVideoSetting canManage={canManage} announce={announce} />}
     </div>
   );
