@@ -22,7 +22,7 @@ type Status = {
  */
 export function WelcomeMessageSetting({ canManage, announce }: { canManage: boolean; announce: (msg: string) => void }) {
   const [status, setStatus] = useState<Status | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const [unavailable, setUnavailable] = useState<string | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [accountName, setAccountName] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -35,9 +35,13 @@ export function WelcomeMessageSetting({ canManage, announce }: { canManage: bool
   const load = useCallback(async () => {
     const { data, error: e } = await createClient().rpc("admin_welcome_status");
     if (e) {
-      setUnavailable(true);
+      // Show what actually went wrong — "not found" means the migration
+      // isn't applied (or Supabase's API hasn't reloaded its schema yet).
+      const missing = e.code === "PGRST202" || /could not find|does not exist|schema cache/i.test(e.message);
+      setUnavailable(missing ? "missing" : e.message);
       return;
     }
+    setUnavailable(null);
     const s = data?.[0] ?? null;
     setStatus(s);
     setAccountId(s?.official_account_id ?? null);
@@ -96,7 +100,23 @@ export function WelcomeMessageSetting({ canManage, announce }: { canManage: bool
       </p>
 
       {unavailable ? (
-        <p className="text-[12.5px] text-[oklch(50%_0.01_255)]">Apply the welcome-message migration to turn this on.</p>
+        unavailable === "missing" ? (
+          <div className="rounded-xl bg-[oklch(97%_0.02_80)] p-3 text-[12.5px] leading-relaxed text-[oklch(40%_0.08_70)]">
+            <p className="font-semibold">The welcome-message database update isn&apos;t active yet.</p>
+            <ol className="mt-1 list-decimal pl-5">
+              <li>
+                Run <code>supabase/migrations/20261211000100_welcome_message.sql</code> in the Supabase SQL Editor.
+              </li>
+              <li>
+                If you already ran it, run <code>notify pgrst, &apos;reload schema&apos;;</code> and refresh this page.
+              </li>
+            </ol>
+          </div>
+        ) : (
+          <p className="rounded-xl bg-[oklch(97%_0.02_25)] p-3 text-[12.5px] text-[oklch(45%_0.16_25)]">
+            Couldn&apos;t load welcome settings: {unavailable}
+          </p>
+        )
       ) : (
         <>
           <label className="mb-1 block text-[11.5px] font-semibold">Official GoTogether account</label>
